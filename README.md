@@ -12,6 +12,7 @@ This repository is a work in progress for the ITPD course. It captures the proje
 
 ## Current Report
 
+- [Week 9: Acceptance Review and Handoff Preparation](reports/week-09/README.md)
 - [Week 7: Usability Test Design and the Week 7 Release](reports/week-07/README.md)
 - [Week 6: Product Analytics and Observability](reports/week-06/README.md)
 - [Week 3: Planning and the Minimum Usable Product](reports/week-03/README.md)

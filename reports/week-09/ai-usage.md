@@ -1,5 +1,16 @@
 # Week 9 AI Usage
 
+## Submission Package
+
+OpenCode (GPT-6.2 Sol) revised the Week 9 report and assembled a private Moodle
+PDF and GitHub snapshot. It checked the quality and threshold tables against
+the maintained records, attributed contributions through merged pull requests,
+and compared the ZIP and PDF references with the same `main` commit. The
+existing review notes supported a summary of the three journeys, but did not
+establish run-by-run deployment, decision records or release closure. The
+package identifies the missing report merge and unconfirmed private access
+instead of treating the archive or earlier credentials as final evidence.
+
 ## Reconstructed Acceptance And Review Drafts
 
 At the owner's request, OpenCode reconstructed the three UATs and prepared
@@ -19,8 +30,8 @@ the Sprint 9 deadline and created the provisional Sprint 10 milestone, prepared
 a handoff readiness document and closeout checklist, and reconciled planning
 and threshold evidence gaps. No story estimates, original script, Customer DEC,
 retrospective outcome, release or completed submission were invented.
-The final report/PDF/ZIP remain on hold. Existing unrelated local drafts and CSV
-samples are not part of this preparation change.
+This preparation did not include the final report/PDF/ZIP. Existing unrelated
+local drafts and CSV samples were not part of the preparation change.
 
 ## Administrator Workflow Corrections
 
