@@ -41,7 +41,7 @@ class DashboardAccessTests(TestCase):
 
 class TeachingWorkflowTests(TestCase):
     def setUp(self):
-        verifier = patch("student.views.verify", return_value=(1, 1))
+        verifier = patch("student.views.verify_submission", return_value=(1, 1))
         verifier.start()
         self.addCleanup(verifier.stop)
         self.teacher = User.objects.create_user("teacher@example.com", "Teacher", role="professor")
@@ -403,7 +403,7 @@ class TeachingWorkflowTests(TestCase):
         self.assertTrue(response.context["form"].errors)
         self.assertFalse(Assignment.objects.exists())
 
-    @patch("core.workspace_api.verify", return_value=(1, 1))
+    @patch("core.workspace_api.verify_submission", return_value=(1, 1))
     def test_fake_student_test_counts_are_not_saved(self, verify):
         assignment = self.assignment()
         # This test exercises server-side verification. Without a test file,

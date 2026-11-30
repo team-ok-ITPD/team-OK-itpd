@@ -30,10 +30,7 @@ class SubmissionForm(forms.Form):
         code = normalize_code(self.cleaned_data["code"])
         if not code.strip():
             raise forms.ValidationError("Your fix is empty. Write some code before submitting.")
-        if code.strip() == normalize_code(self.bug.buggy_code).strip():
-            raise forms.ValidationError(
-                "This is still the original buggy code. Change something before submitting."
-            )
+        # Any other code is accepted, even unchanged or wrong: the server's tests score it.
         return code
 
 

@@ -93,7 +93,7 @@ class IntegrationTests(TestCase):
             session.token_digest, hashlib.sha256(payload["token"].encode()).hexdigest()
         )
 
-        with patch("core.workspace_api.verify", return_value=(1, 2)):
+        with patch("core.workspace_api.verify_submission", return_value=(1, 2)):
             submitted = self.send(payload["token"])
         self.assertEqual(submitted.status_code, 200)
         self.assertEqual(submitted.json()["attempt"]["passed"], 1)
@@ -155,7 +155,7 @@ class IntegrationTests(TestCase):
         self.assertEqual(paired.status_code, 200)
         self.assertFalse(paired.json()["exercise"]["tests"])
 
-        with patch("core.workspace_api.verify") as verify:
+        with patch("core.workspace_api.verify_submission") as verify:
             response = self.client.post(
                 "/api/ide/submit/",
                 json.dumps({"bug": bug.pk, "code": "def solve(): return True"}),
@@ -177,14 +177,14 @@ class IntegrationTests(TestCase):
             "/api/ide/pair/", json.dumps({"code": code}), content_type="application/json"
         )
         self.assertEqual(response.status_code, 200)
-        with patch("core.workspace_api.verify", return_value=(1, 1)):
+        with patch("core.workspace_api.verify_submission", return_value=(1, 1)):
             submitted = self.send(response.json()["token"])
         self.assertEqual(submitted.status_code, 200)
         self.bug.created_by = self.teacher
         self.bug.save(update_fields=("created_by",))
         self.assertEqual(self.send(response.json()["token"]).status_code, 403)
 
-    @patch("core.workspace_api.verify", return_value=(1, 1))
+    @patch("core.workspace_api.verify_submission", return_value=(1, 1))
     def test_graded_assignment_rejects_existing_workspace_token(self, verify):
         token, _ = self.token()
         Submission.objects.create(
@@ -197,7 +197,7 @@ class IntegrationTests(TestCase):
         verify.assert_not_called()
         self.assertEqual(Submission.objects.count(), 1)
 
-    @patch("core.workspace_api.verify", return_value=(1, 1))
+    @patch("core.workspace_api.verify_submission", return_value=(1, 1))
     def test_callback_rechecks_grading_after_verification(self, verify):
         token, _ = self.token()
         previous = Submission.objects.create(
@@ -213,7 +213,7 @@ class IntegrationTests(TestCase):
         self.assertEqual(self.send(token).status_code, 403)
         self.assertEqual(Submission.objects.count(), 1)
 
-    @patch("core.workspace_api.verify", return_value=(1, 1))
+    @patch("core.workspace_api.verify_submission", return_value=(1, 1))
     def test_counted_attempt_not_weaker_graded_attempt_controls_resubmission(self, verify):
         token, _ = self.token()
         Submission.objects.create(
@@ -248,7 +248,7 @@ class IntegrationTests(TestCase):
         self.client.force_login(self.student)
         self.assertEqual(self.client.get(reverse("professor:settings")).status_code, 403)
 
-    @patch("core.workspace_api.verify", return_value=(1, 2))
+    @patch("core.workspace_api.verify_submission", return_value=(1, 2))
     def test_student_callback_verifies_and_deduplicates(self, verify):
         token, session = self.token()
         for _ in range(2):
@@ -259,7 +259,7 @@ class IntegrationTests(TestCase):
         self.assertEqual(verify.call_count, 1)
         self.assertEqual(Submission.objects.get().tests_total, 2)
 
-    @patch("core.workspace_api.verify")
+    @patch("core.workspace_api.verify_submission")
     def test_closed_expired_and_changed_assignment_are_rejected(self, verify):
         token, session = self.token()
         self.assignment.status = "closed"
@@ -277,7 +277,7 @@ class IntegrationTests(TestCase):
         session.save()
         self.assertEqual(self.send(token).status_code, 403)
 
-    @patch("core.workspace_api.verify")
+    @patch("core.workspace_api.verify_submission")
     def test_callback_rechecks_deadline_after_verification(self, verify):
         token, _ = self.token()
         def close(*args):
@@ -323,7 +323,7 @@ class IntegrationTests(TestCase):
         self.group.students.clear()
         self.assertEqual(self.client.post(url, {"assignment": self.assignment.pk}).status_code, 403)
 
-    @patch("core.workspace_api.verify", side_effect=RuntimeError("Docker unavailable"))
+    @patch("core.workspace_api.verify_submission", side_effect=RuntimeError("Docker unavailable"))
     def test_failed_verification_never_fabricates_counts(self, verify):
         token, _ = self.token()
         self.assertEqual(self.send(token).status_code, 400)

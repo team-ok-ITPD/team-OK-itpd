@@ -12,5 +12,14 @@ document.querySelectorAll("[data-busy-form]").forEach((form) => {
       button.textContent = button.dataset.busyLabel;
       button.setAttribute("aria-busy", "true");
     });
+    // A form that opens in a new tab leaves this page here: give the button back.
+    if (form.target === "_blank") {
+      const label = button.textContent;
+      setTimeout(() => {
+        button.disabled = false;
+        button.textContent = label;
+        button.removeAttribute("aria-busy");
+      }, 4000);
+    }
   });
 });

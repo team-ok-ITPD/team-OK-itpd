@@ -30,7 +30,7 @@ class StudentTestCase(TestCase):
     url = reverse("student:dashboard")
 
     def setUp(self):
-        verifier = patch("student.views.verify", return_value=(1, 1))
+        verifier = patch("student.views.verify_submission", return_value=(1, 1))
         verifier.start()
         self.addCleanup(verifier.stop)
         self.student = User.objects.create_user("ali@example.com", "Ali", PASSWORD)
@@ -442,11 +442,15 @@ class IdeSubmitTests(StudentTestCase):
         self.assertIn("professor closed", response.json()["error"])
         self.assertNotIn("deadline has passed", response.json()["error"])
 
-    def test_rejects_empty_or_unchanged_code(self):
+    def test_rejects_empty_code(self):
         key = IdeToken.issue(self.student, self.bug, self.assignment("Task"))
         self.assertIn("empty", self.send(key, code="  ").json()["error"])
-        self.assertIn("original buggy code", self.send(key, code=self.bug.buggy_code).json()["error"])
         self.assertFalse(Submission.objects.exists())
+
+    def test_accepts_unchanged_code(self):
+        key = IdeToken.issue(self.student, self.bug, self.assignment("Task"))
+        self.assertEqual(self.send(key, code=self.bug.buggy_code).status_code, 201)
+        self.assertEqual(Submission.objects.get().submitted_code, self.bug.buggy_code)
 
     def test_practice_submission(self):
         public = Bug.objects.create(
@@ -468,7 +472,7 @@ class IdeSubmitTests(StudentTestCase):
     def test_server_verification_result_is_stored(self):
         self.with_tests()
         a = self.assignment("Task")
-        with patch("student.views.verify", return_value=(2, 3)) as verify:
+        with patch("student.views.verify_submission", return_value=(2, 3)) as verify:
             response = self.send(IdeToken.issue(self.student, self.bug, a))
         self.assertEqual(response.status_code, 201)
         verify.assert_called_once()
@@ -477,7 +481,7 @@ class IdeSubmitTests(StudentTestCase):
 
     def test_bug_without_tests_is_not_verified(self):
         a = self.assignment("Task")
-        with patch("student.views.verify") as verify:
+        with patch("student.views.verify_submission") as verify:
             self.send(IdeToken.issue(self.student, self.bug, a))
         verify.assert_not_called()
         self.assertIsNone(self.mine(a).get().tests_total)
@@ -486,9 +490,9 @@ class IdeSubmitTests(StudentTestCase):
         self.with_tests()
         a = self.assignment("Task")
         key = IdeToken.issue(self.student, self.bug, a)
-        with patch("student.views.verify", side_effect=VerificationBusy("Busy, try again.")):
+        with patch("student.views.verify_submission", side_effect=VerificationBusy("Busy, try again.")):
             self.assertEqual(self.send(key).status_code, 503)
-        with patch("student.views.verify", side_effect=VerificationError("Docker is down.")):
+        with patch("student.views.verify_submission", side_effect=VerificationError("Docker is down.")):
             self.assertEqual(self.send(key).status_code, 503)
         self.assertFalse(self.mine(a).exists())
 
@@ -500,7 +504,7 @@ class IdeSubmitTests(StudentTestCase):
             Bug.objects.filter(pk=bug.pk).update(revision=bug.revision + 1)
             return (1, 1)
 
-        with patch("student.views.verify", side_effect=change_bug):
+        with patch("student.views.verify_submission", side_effect=change_bug):
             response = self.send(IdeToken.issue(self.student, self.bug, a))
         self.assertEqual(response.status_code, 409)
         self.assertFalse(self.mine(a).exists())
@@ -517,7 +521,7 @@ class IdeSubmitTests(StudentTestCase):
             Submission.objects.filter(pk=previous.pk).update(status=Submission.Status.GRADED)
             return 1, 1
 
-        with patch("student.views.verify", side_effect=grade):
+        with patch("student.views.verify_submission", side_effect=grade):
             response = self.send(IdeToken.issue(self.student, self.bug, assignment))
         self.assertEqual(response.status_code, 403)
         self.assertEqual(self.mine(assignment).count(), 1)
@@ -1278,3 +1282,35 @@ class BridgeTests(TestCase):
             f"http://127.0.0.2:{port}/", data=b"fix", method="POST"), timeout=5) as response:
             self.assertEqual(response.status, 201)
             self.assertEqual(response.read(), b"got fix")
+
+
+class VscodeExtensionDownloadTests(StudentTestCase):
+    """Students download the Debug Gym extension for their own VS Code."""
+
+    def test_student_downloads_a_valid_vsix(self):
+        import io
+        import zipfile
+        self.client.force_login(self.student)
+        response = self.client.get(reverse("student:vscode_extension"))
+        self.assertEqual(response.status_code, 200)
+        self.assertRegex(response["Content-Disposition"], r'attachment; filename="debug-gym-[\d.]+\.vsix"')
+        names = zipfile.ZipFile(io.BytesIO(response.content)).namelist()
+        for name in ("extension.vsixmanifest", "extension/package.json", "extension/extension.js",
+                     "extension/local-workspace.js", "extension/python-environment.js"):
+            self.assertIn(name, names)
+
+    def test_only_students_can_download(self):
+        url = reverse("student:vscode_extension")
+        self.assertEqual(self.client.get(url).status_code, 302)  # signed out: to the login page
+        self.client.force_login(self.prof)
+        self.assertNotEqual(self.client.get(url).status_code, 200)
+
+    def test_bug_page_links_the_download(self):
+        bug = Bug.objects.create(
+            title="Public adder", description="d", language="python", difficulty="easy",
+            buggy_code="def add(a, b):\n    return a - b\n", created_by=self.prof, visibility=Bug.Visibility.PUBLIC,
+        )
+        self.client.force_login(self.student)
+        response = self.client.get(reverse("student:practice_workspace", args=[bug.pk]))
+        self.assertContains(response, reverse("student:vscode_extension"))
+        self.assertContains(response, "http://testserver")

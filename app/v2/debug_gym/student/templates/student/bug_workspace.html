@@ -105,17 +105,26 @@
           {% endif %}
           <li>Click <strong>Submit</strong>. The server checks it{% if project_has_tests %} by running the tests{% endif %}. {% if assignment %}Your best checked submission is the one that counts.{% else %}Practice is never graded.{% endif %}</li>
         </ol>
-        <form method="post" data-busy-form>
+        <form method="post" target="_blank" data-busy-form>
           {% csrf_token %}
           <button class="button brand" type="submit" data-busy-label="Starting VS Code…">Open browser VS Code</button>
         </form>
-        <small class="text-subtle">The browser workspace keeps your changes between visits.</small>
+        <small class="text-subtle">VS Code opens in a new tab and keeps your changes between visits.</small>
         {% if bug.language|lower == "python" or bug.language|lower == "python3" or bug.language|lower == "python 3" %}
-          <form method="post">
-            {% csrf_token %}
-            <input type="hidden" name="action" value="pair">
-            <button class="button secondary" type="submit">Get a code for local VS Code</button>
-          </form>
+          <h3 class="section-label">Or use your own VS Code</h3>
+          <ol class="vscode-steps">
+            <li>Once per computer: download the extension, then in VS Code open Extensions → <em>…</em> → <em>Install from VSIX…</em> and pick the file. You also need Python 3.10 or newer.</li>
+            <li>Click <strong>Get a code</strong> below.</li>
+            <li>In VS Code, open the <strong>Debug Gym</strong> side bar → <em>Pull Exercise with Code</em>. Enter the website address <code>{{ request.scheme }}://{{ request.get_host }}</code> (asked once) and the code.</li>
+          </ol>
+          <div class="row">
+            <a class="button ghost" href="{% url 'student:vscode_extension' %}" download>Download the extension (.vsix)</a>
+            <form method="post">
+              {% csrf_token %}
+              <input type="hidden" name="action" value="pair">
+              <button class="button secondary" type="submit">Get a code for local VS Code</button>
+            </form>
+          </div>
           {% if pairing_code %}
             <p class="alert info" role="status">
               Enter this one-time code in the Debug Gym VS Code extension within 10 minutes:

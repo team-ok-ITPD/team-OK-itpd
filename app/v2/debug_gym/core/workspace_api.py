@@ -19,7 +19,7 @@ from django.conf import settings
 from .models import Assignment, Bug, Submission, User, WorkspacePairingCode, WorkspaceSession
 from .projects import ProjectError, entry_path, project_files, python_test_files, validate_project
 from .bridge import ensure_ide_relay, ide_server_url, site_url
-from .runtime import IdeError, RuntimeError, open_workspace, verify
+from .runtime import IdeError, RuntimeError, open_workspace, verify_submission
 from app.adel_b.bugs.verification import VerificationBusy
 
 
@@ -211,7 +211,7 @@ def submit(request):
         ):
             passed, total = None, None
         else:
-            passed, total = verify(session.bug, code)
+            passed, total = verify_submission(session.bug, code)
         with transaction.atomic():
             # Serialized tokens make retries idempotent; recheck deadlines after tests.
             session = WorkspaceSession.objects.select_for_update().select_related(
