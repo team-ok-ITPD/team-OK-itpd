@@ -36,7 +36,7 @@ if (progress) {
       const result = await response.json();
       progress.textContent = result.total === null
         ? "No verified submission yet."
-        : result.passed + " / " + result.total + " tests passed · " + result.submitted;
+        : result.passed + " / " + result.total + " tests passed · " + new Date(result.submitted).toLocaleString();
     } catch {
       // A temporary connection failure is retried on the next poll.
     } finally {

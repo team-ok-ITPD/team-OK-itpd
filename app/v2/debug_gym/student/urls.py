@@ -16,6 +16,8 @@ urlpatterns = [
     path("practice/<int:pk>/", views.practice_workspace, name="practice_workspace"),
     path("practice/<int:pk>/edit/", views.bug_edit, name="bug_edit"),
     path("practice/<int:pk>/delete/", views.bug_delete, name="bug_delete"),
+    path("practice/<int:pk>/copy/", views.bug_copy, name="bug_copy"),
+    path("workspace/", views.my_workspace, name="my_workspace"),
     path("results/", views.results, name="results"),
     path("progress/<int:pk>/", views.progress, name="progress"),
     # Called by the student's Debug Gym VS Code extension, not by the browser.

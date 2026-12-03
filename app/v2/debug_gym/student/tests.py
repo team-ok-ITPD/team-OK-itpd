@@ -82,8 +82,8 @@ class DashboardTests(StudentTestCase):
         response = self.get()
         self.assertContains(response, "Welcome back, Ali")
         self.assertContains(response, "Group A")
-        self.assertContains(response, "2 students")
         self.assertNotContains(response, "Group B")
+        self.assertNotContains(response, "2 students")  # member counts are not shown
 
     def test_pending_lists_open_unsubmitted_assignments_of_my_groups(self):
         self.assignment("Due tomorrow", days=1)
@@ -122,7 +122,7 @@ class DashboardTests(StudentTestCase):
         self.assertContains(response, "9.5")
         self.assertContains(response, "Clean fix")
         self.assertNotContains(response, "Omar feedback")
-        self.assertEqual(response.context["graded_count"], 1)
+        self.assertEqual(response.context["average_grade"], 9.5)  # only my own grades
 
     def test_empty_states(self):
         loner = User.objects.create_user("lina@example.com", "Lina", PASSWORD)
@@ -799,7 +799,11 @@ class OwnBugTests(StudentTestCase):
 
     def test_private_bug_is_only_mine(self):
         bug = self.my_bug(title="Secret one")
-        self.assertIn("Secret one", self.titles(self.student))
+        self.assertNotIn("Secret one", self.titles(self.student))  # the library is public bugs only
+        self.client.force_login(self.student)
+        self.assertContains(self.client.get(reverse("student:my_workspace")), "Secret one")
+        self.client.force_login(self.other)
+        self.assertNotContains(self.client.get(reverse("student:my_workspace")), "Secret one")
         self.assertNotIn("Secret one", self.titles(self.other))
         self.client.force_login(self.other)
         self.assertEqual(self.client.get(reverse("student:practice_workspace", args=[bug.pk])).status_code, 404)
@@ -811,16 +815,6 @@ class OwnBugTests(StudentTestCase):
         page = self.client.get(reverse("student:practice_workspace", args=[bug.pk]))
         self.assertEqual(page.status_code, 200)
         self.assertNotContains(page, "Edit my bug")
-
-    def test_only_mine_filter(self):
-        self.my_bug(title="Mine")
-        Bug.objects.create(
-            title="Prof public", description="d", buggy_code="x",
-            language="python", difficulty=Bug.Difficulty.EASY,
-            visibility=Bug.Visibility.PUBLIC, created_by=self.prof,
-        )
-        self.assertEqual(sorted(self.titles(self.student)), ["Mine", "Prof public"])
-        self.assertEqual(self.titles(self.student, "?mine=1"), ["Mine"])
 
     def test_edit_my_bug(self):
         bug = self.my_bug()
@@ -854,7 +848,7 @@ class OwnBugTests(StudentTestCase):
         self.assertContains(page, "2 practice attempts")
         self.assertContains(page, "1 other student has practised")
         self.assertTrue(Bug.objects.filter(pk=bug.pk).exists())
-        self.assertRedirects(self.client.post(url), self.list_url, fetch_redirect_response=False)
+        self.assertRedirects(self.client.post(url), reverse("student:my_workspace"), fetch_redirect_response=False)
         self.assertFalse(Bug.objects.filter(pk=bug.pk).exists())
         self.assertFalse(Submission.objects.filter(bug_id=bug.pk).exists())
 
@@ -1168,7 +1162,10 @@ class BestSubmissionTests(StudentTestCase):
         self.attempt(a, 1, 3, code="newest code")
         self.client.force_login(self.student)
         response = self.client.get(reverse("student:assignment_workspace", args=[a.pk]))
-        self.assertContains(response, "newest code")
+        # VS Code reopens the newest code; the page shows a summary, never the code itself.
+        self.assertEqual(response.context["latest"].submitted_code, "newest code")
+        self.assertContains(response, "Submitted successfully")
+        self.assertNotContains(response, "newest code")
         self.assertNotContains(response, "best code")
 
     def test_history_marks_the_counted_attempt(self):
@@ -1278,3 +1275,100 @@ class BridgeTests(TestCase):
             f"http://127.0.0.2:{port}/", data=b"fix", method="POST"), timeout=5) as response:
             self.assertEqual(response.status, 201)
             self.assertEqual(response.read(), b"got fix")
+
+
+class LibraryCopyAndWorkspaceTests(StudentTestCase):
+    """The public library's live filter, copying a public bug, and My workspace."""
+
+    list_url = reverse("student:public_bugs")
+    workspace_url = reverse("student:my_workspace")
+
+    def setUp(self):
+        super().setUp()
+        self.public = Bug.objects.create(
+            title="Public loop", description="Loop stops early", buggy_code="for i in range(2): pass\n",
+            language="python", difficulty=Bug.Difficulty.EASY, visibility=Bug.Visibility.PUBLIC,
+            project_files={"main.py": "for i in range(2): pass\n", "test_main.py": "def test_x():\n    assert True\n"},
+            hidden_tests={"test_hidden.py": "def test_secret():\n    assert True\n"},
+            created_by=self.prof,
+        )
+
+    def copy(self, bug=None, user=None):
+        self.client.force_login(user or self.student)
+        return self.client.post(reverse("student:bug_copy", args=[(bug or self.public).pk]))
+
+    def test_fragment_returns_only_the_results(self):
+        self.client.force_login(self.student)
+        response = self.client.get(self.list_url + "?q=loop&fragment=1")
+        self.assertTemplateUsed(response, "student/includes/practice_results.html")
+        self.assertTemplateNotUsed(response, "base.html")
+        self.assertContains(response, "Public loop")
+        self.assertNotContains(self.client.get(self.list_url + "?q=nothing&fragment=1"), "Public loop")
+
+    def test_page_has_a_live_filter_and_no_filter_button(self):
+        self.client.force_login(self.student)
+        response = self.client.get(self.list_url)
+        self.assertContains(response, 'data-live-filter="#practice-results"')
+        self.assertContains(response, "student/live-filter.js")
+        self.assertNotContains(response, 'name="mine"')
+
+    def test_copy_makes_a_private_copy_without_hidden_tests(self):
+        response = self.copy()
+        copy = Bug.objects.get(copied_from=self.public)
+        self.assertRedirects(response, reverse("student:practice_workspace", args=[copy.pk]), fetch_redirect_response=False)
+        self.assertEqual(copy.created_by, self.student)
+        self.assertEqual(copy.visibility, Bug.Visibility.PRIVATE)
+        self.assertEqual(copy.project_files, self.public.project_files)
+        self.assertEqual(copy.hidden_tests, {})
+        self.public.refresh_from_db()
+        self.assertEqual(self.public.created_by, self.prof)  # the original is unchanged
+
+    def test_copying_again_opens_the_same_copy(self):
+        self.copy()
+        first = Bug.objects.get(copied_from=self.public)
+        self.assertRedirects(self.copy(), reverse("student:practice_workspace", args=[first.pk]), fetch_redirect_response=False)
+        self.assertEqual(Bug.objects.filter(copied_from=self.public).count(), 1)
+
+    def test_copy_needs_post_a_public_bug_and_a_student(self):
+        self.client.force_login(self.student)
+        url = reverse("student:bug_copy", args=[self.public.pk])
+        self.assertEqual(self.client.get(url).status_code, 405)
+        self.assertEqual(self.copy(self.bug).status_code, 404)  # self.bug is private
+        self.client.force_login(self.prof)
+        self.assertEqual(self.client.post(url).status_code, 403)
+        self.assertFalse(Bug.objects.filter(copied_from__isnull=False).exists())
+
+    def test_workspace_lists_my_bugs_and_copies_only(self):
+        Bug.objects.create(
+            title="Written by me", description="d", buggy_code="x", language="python",
+            visibility=Bug.Visibility.PRIVATE, created_by=self.student,
+        )
+        self.copy()
+        self.copy(user=self.other)
+        self.client.force_login(self.student)
+        response = self.client.get(self.workspace_url)
+        self.assertEqual([b.title for b in response.context["written"]], ["Written by me"])
+        self.assertEqual([b.copied_from_id for b in response.context["copied"]], [self.public.pk])
+        self.assertContains(response, "Copied from")
+
+    def test_library_links_my_copy(self):
+        self.copy()
+        self.client.force_login(self.student)
+        response = self.client.get(self.list_url)
+        copy = Bug.objects.get(copied_from=self.public)
+        self.assertContains(response, reverse("student:practice_workspace", args=[copy.pk]))
+        self.assertContains(response, "Open my copy")
+        self.client.force_login(self.other)
+        self.assertContains(self.client.get(self.list_url), "Copy to my workspace")
+
+    def test_pairing_code_has_a_copy_button(self):
+        self.client.force_login(self.student)
+        response = self.client.post(reverse("student:practice_workspace", args=[self.public.pk]), {"action": "pair"})
+        self.assertContains(response, 'data-copy="#pairing-code"')
+
+    def test_progress_does_not_send_the_code(self):
+        Submission.objects.create(student=self.student, bug=self.public, submitted_code="secret fix")
+        self.client.force_login(self.student)
+        response = self.client.get(reverse("student:progress", args=[self.public.pk]))
+        self.assertNotIn("submitted_code", response.json())
+

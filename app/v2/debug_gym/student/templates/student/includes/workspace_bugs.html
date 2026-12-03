@@ -1,0 +1,34 @@
+<!-- [Student Dev] A table of the student's own bugs, used by My workspace -->
+<div class="card table-card">
+  <table class="table">
+    <thead><tr><th>Bug</th><th>Language</th><th>Difficulty</th><th>My attempts</th><th></th></tr></thead>
+    <tbody>
+      {% for bug in bugs %}
+        <tr>
+          <td>
+            <a href="{% url 'student:practice_workspace' bug.pk %}">{{ bug.title }}</a>
+            {% if bug.visibility == "public" %}<span class="badge small accent">Public</span>{% else %}<span class="badge small">Only me</span>{% endif %}
+            {% if bug.copied_from %}<div class="text-subtle">Copied from <a href="{% url 'student:practice_workspace' bug.copied_from_id %}">{{ bug.copied_from.title }}</a></div>
+            {% else %}<div class="text-subtle">{{ bug.description|truncatechars:90 }}</div>{% endif %}
+          </td>
+          <td><span class="badge small">{{ bug.language }}</span></td>
+          <td><span class="badge small difficulty-{{ bug.difficulty }}">{{ bug.get_difficulty_display }}</span></td>
+          <td>
+            {% if bug.my_attempts %}
+              {{ bug.my_attempts }} <span class="text-subtle">· last {{ bug.last_attempt|date:"M j" }}</span>
+            {% else %}
+              <span class="text-subtle">Not tried</span>
+            {% endif %}
+          </td>
+          <td>
+            <div class="row">
+              <a class="button small {% if bug.my_attempts %}secondary{% else %}primary{% endif %}" href="{% url 'student:practice_workspace' bug.pk %}">{% if bug.my_attempts %}Continue{% else %}Open{% endif %}</a>
+              <a class="button small ghost" href="{% url 'student:bug_edit' bug.pk %}">Edit</a>
+              <a class="button small ghost" href="{% url 'student:bug_delete' bug.pk %}">Delete</a>
+            </div>
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>

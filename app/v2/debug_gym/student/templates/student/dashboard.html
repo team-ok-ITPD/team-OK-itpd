@@ -1,4 +1,4 @@
-<!-- [Student Dev] Student dashboard: my groups, pending assignments, recent grades -->
+<!-- [Student Dev] Student dashboard: what is due next and the latest grades -->
 {% extends "base.html" %}
 {% block title %}My dashboard · Debug Gym{% endblock %}
 {% block content %}
@@ -8,12 +8,14 @@
     <h1>Welcome back, {{ user.name }}</h1>
   </div>
 </header>
-<p class="lede">Your groups, what is due next and your latest grades.</p>
+<p class="lede">
+  {% if groups %}{% for group in groups %}{{ group }}{% if not forloop.last %} · {% endif %}{% endfor %}{% else %}You are not in a group yet. Ask your professor or an admin to add you.{% endif %}
+</p>
 
 <div class="grid-cards student-stats">
-  <div class="card stat"><span class="stat-value">{{ groups|length }}</span><span class="stat-label">My groups</span></div>
-  <div class="card stat"><span class="stat-value">{{ pending_count }}</span><span class="stat-label">Pending assignments</span></div>
-  <div class="card stat"><span class="stat-value">{{ graded_count }}</span><span class="stat-label">Graded submissions</span></div>
+  <div class="card stat"><span class="stat-value">{{ pending_count }}</span><span class="stat-label">To do</span></div>
+  <div class="card stat"><span class="stat-value">{{ due_soon_count }}</span><span class="stat-label">Due in 48 hours</span></div>
+  <div class="card stat"><span class="stat-value">{{ average_grade|floatformat|default:"—" }}</span><span class="stat-label">Average grade</span></div>
 </div>
 
 <div class="student-dashboard">
@@ -47,22 +49,6 @@
       {% endif %}
     {% else %}
       <div class="empty"><strong>Nothing pending.</strong><span>New assignments from your groups will show up here.</span></div>
-    {% endif %}
-  </section>
-
-  <section class="card">
-    <h2 class="card-title">My groups</h2>
-    {% if groups %}
-      <ul class="student-list">
-        {% for group in groups %}
-          <li>
-            <strong>{{ group }}</strong>
-            <span class="text-subtle">{{ group.professor.name }} · {{ group.student_count }} student{{ group.student_count|pluralize }}</span>
-          </li>
-        {% endfor %}
-      </ul>
-    {% else %}
-      <div class="empty"><strong>You are not in a group yet.</strong><span>Ask your professor or an admin to add you.</span></div>
     {% endif %}
   </section>
 

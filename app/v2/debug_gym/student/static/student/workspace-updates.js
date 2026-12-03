@@ -8,7 +8,7 @@
   const submittedAt = document.querySelector("[data-submitted-at]");
   const latestCard = document.querySelector("[data-latest-submission]");
   const latestAt = document.querySelector("[data-latest-submitted-at]");
-  const latestCode = document.querySelector("[data-latest-submitted-code]");
+  const latestTests = document.querySelector("[data-latest-tests]");
   const hasTests = status.dataset.hasTests === "true";
   let lastSubmissionId = null;
   let requestPending = false;
@@ -50,14 +50,16 @@
       }
       if (submittedAt) submittedAt.textContent = formatDate(result.submitted);
       if (latestAt) latestAt.textContent = formatDate(result.submitted);
-      if (latestCode) latestCode.textContent = result.submitted_code || "";
+      if (latestTests) {
+        latestTests.textContent = result.total === null ? "No automated result" : `${result.passed} / ${result.total} passed`;
+      }
       if (latestCard) latestCard.hidden = false;
 
       status.classList.toggle("success", result.total !== null && result.passed === result.total);
       status.classList.toggle("warning", result.total !== null && result.passed !== result.total);
       status.textContent = result.total === null
         ? "Your submission was saved. No automated test result is available for this exercise."
-        : `${result.passed} / ${result.total} tests passed. Your latest submission is now shown below.`;
+        : `${result.passed} / ${result.total} tests passed.`;
     } catch {
       // A temporary connection failure is harmless; the next poll retries.
     } finally {
