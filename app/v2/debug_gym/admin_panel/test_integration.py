@@ -104,7 +104,7 @@ class CrossRoleWorkflowTests(TestCase):
         self.assertEqual(self.batch("remove").status_code, 302)
         self.assertEqual(self.student_client.get(detail).status_code, 404)
         self.assertEqual(self.submit(token).status_code, 403)
-        with patch("core.workspace_api.verify") as verify:
+        with patch("core.workspace_api.verify_submission") as verify:
             response = self.student_client.post(
                 reverse("ide-submit"), json.dumps({"bug": self.bug.pk, "code": "fixed"}),
                 content_type="application/json",

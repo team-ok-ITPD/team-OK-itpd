@@ -9,7 +9,7 @@ from types import SimpleNamespace
 from xml.etree import ElementTree
 
 import docker
-from requests.exceptions import RequestException
+from requests.exceptions import ConnectionError as RequestsConnectionError, ReadTimeout, RequestException
 from django.conf import settings
 
 from app.adel_b.bugs.ide import IdeError, start_ide
@@ -22,6 +22,10 @@ workspace_lock = threading.Lock()
 
 class RuntimeError(ValueError):
     pass
+
+
+class CodeDidNotRun(RuntimeError):
+    """The tests could not run with this code (syntax error, crash on import, endless loop)."""
 
 
 def verify(bug, code, *, include_hidden=True):
@@ -71,9 +75,12 @@ def verify(bug, code, *, include_hidden=True):
                 security_opt=["no-new-privileges:true"], cap_drop=["ALL"],
                 tmpfs={"/tmp": "rw,noexec,nosuid,size=32m"},
             )
-            outcome = container.wait(timeout=35)
+            try:
+                outcome = container.wait(timeout=35)
+            except (ReadTimeout, RequestsConnectionError):
+                raise CodeDidNotRun("The tests ran for more than 35 seconds and were stopped.") from None
             if outcome.get("StatusCode") not in (0, 1):
-                raise RuntimeError("Tests could not be collected or executed. Check the exercise test files.")
+                raise CodeDidNotRun("Tests could not be collected or executed. Check the exercise test files.")
             report = bytearray()
             for chunk in container.logs(stream=True, stdout=True, stderr=False):
                 report.extend(chunk)
@@ -94,6 +101,20 @@ def verify(bug, code, *, include_hidden=True):
                     container.remove(force=True)
                 except docker.errors.NotFound:
                     pass
+
+
+def verify_submission(bug, code):
+    """verify() for a student's submission: it is always accepted.
+
+    Code that stops the tests from running (a syntax error, a crash on import, an
+    endless loop) counts as 0 passed out of the exercise's tests. Only when the
+    exercise's own code cannot run either is it reported as a broken exercise.
+    """
+    try:
+        return verify(bug, code)
+    except CodeDidNotRun:
+        _, total = verify(bug, project_files(bug)[entry_path(bug)])
+        return 0, total
 
 
 def open_workspace(session, token, *, server_url=None, site_url=None):

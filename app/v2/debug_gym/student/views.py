@@ -1,14 +1,18 @@
 # [Student Dev] Views for student pages: assignments, bug workspace, practice, results
+import contextlib
+import importlib.util
+import io
 import json
 from datetime import timedelta
 
+from django.conf import settings
 from django.contrib import messages
 from django.core.paginator import Paginator
 from django.db.models import Avg, Count, Max, Q
 from django.db.models.functions import Lower
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
-from django.http import JsonResponse
+from django.http import HttpResponse, JsonResponse
 from django.views.decorators.cache import never_cache
 from django.utils import timezone
 from django.db import transaction
@@ -22,7 +26,7 @@ from core.permissions import student_required
 from app.adel_b.bugs.verification import VerificationBusy
 from core.runtime import RuntimeError as VerificationError
 from core.bridge import ensure_ide_relay, ide_server_url
-from core.runtime import verify
+from core.runtime import verify_submission
 
 from . import ai
 from .forms import AIBugForm, StudentBugForm, SubmissionForm
@@ -325,7 +329,7 @@ def ide_submit(request):
     revision = bug.revision
     if project_has_tests(bug):
         try:
-            passed, total = verify(bug, code)
+            passed, total = verify_submission(bug, code)
         except VerificationBusy as error:
             return JsonResponse({"error": str(error)}, status=503)
         except VerificationError as error:
@@ -585,3 +589,25 @@ def progress(request, pk):
         "submitted": latest.submitted_at.isoformat() if latest else None,
         "submitted_code": latest.submitted_code if latest else None,
     })
+
+
+EXTENSION_DIR = settings.BASE_DIR.parent / "ide" / "vscode-extension"
+
+
+@student_required
+def vscode_extension(request):
+    """The Debug Gym extension as a .vsix, built from app/v2/ide/vscode-extension.
+
+    It is built in memory on each download (a few small files), so it always
+    matches the extension in the repository. Students install it in their own VS Code.
+    """
+    spec = importlib.util.spec_from_file_location("debug_gym_package_vsix", EXTENSION_DIR / "package_vsix.py")
+    packager = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(packager)
+    version = json.loads((EXTENSION_DIR / "package.json").read_text(encoding="utf-8"))["version"]
+    archive = io.BytesIO()
+    with contextlib.redirect_stdout(io.StringIO()):  # the packager prints the output name
+        packager.main(archive)
+    response = HttpResponse(archive.getvalue(), content_type="application/octet-stream")
+    response["Content-Disposition"] = f'attachment; filename="debug-gym-{version}.vsix"'
+    return response

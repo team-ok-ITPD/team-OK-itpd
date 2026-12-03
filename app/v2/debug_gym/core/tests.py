@@ -148,3 +148,43 @@ class ProfessorWorkspaceAddressTests(TestCase):
             config = self.launch_config(env)
         self.assertEqual(config["server"], "https://gym.example.org")
         self.assertEqual(config["site"], f"https://gym.example.org/professor/bugs/{self.bug.pk}/")
+
+
+class VerifySubmissionTests(TestCase):
+    """A student's submission is accepted even when their code stops the tests from running."""
+
+    def setUp(self):
+        professor = User.objects.create_user("verify-prof@example.com", "Prof", "x", role=User.Role.PROFESSOR)
+        self.bug = Bug.objects.create(
+            title="Adder", description="d", language="python", difficulty="easy",
+            buggy_code="def add(a, b):\n    return a - b\n", created_by=professor,
+        )
+
+    def test_passing_and_failing_code_are_returned_as_is(self):
+        from unittest.mock import patch
+        from .runtime import verify_submission
+        with patch("core.runtime.verify", return_value=(1, 3)) as verify:
+            self.assertEqual(verify_submission(self.bug, "code"), (1, 3))
+        verify.assert_called_once_with(self.bug, "code")
+
+    def test_code_that_does_not_run_counts_as_zero_of_the_exercise_tests(self):
+        from unittest.mock import patch
+        from .runtime import CodeDidNotRun, verify_submission
+        calls = []
+
+        def fake(bug, code):
+            calls.append(code)
+            if code == "def broken(:":
+                raise CodeDidNotRun("Tests could not be collected or executed.")
+            return 1, 3
+
+        with patch("core.runtime.verify", side_effect=fake):
+            self.assertEqual(verify_submission(self.bug, "def broken(:"), (0, 3))
+        self.assertEqual(calls, ["def broken(:", self.bug.buggy_code])
+
+    def test_a_broken_exercise_is_still_an_error(self):
+        from unittest.mock import patch
+        from .runtime import CodeDidNotRun, verify_submission
+        with patch("core.runtime.verify", side_effect=CodeDidNotRun("broken exercise")):
+            with self.assertRaises(CodeDidNotRun):
+                verify_submission(self.bug, "def broken(:")
