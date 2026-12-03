@@ -4,7 +4,7 @@ from datetime import timedelta
 
 from django.contrib import messages
 from django.core.paginator import Paginator
-from django.db.models import Avg, Count, Max, Q
+from django.db.models import Avg, Count, Max, OuterRef, Q, Subquery
 from django.db.models.functions import Lower
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -16,7 +16,7 @@ from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.debug import sensitive_post_parameters
 from django.views.decorators.http import require_POST
 
-from core.models import Assignment, Bug, StudyGroup, Submission, WorkspacePairingCode
+from core.models import Assignment, Bug, Submission, WorkspacePairingCode
 from core.permissions import student_required
 
 from app.adel_b.bugs.verification import VerificationBusy
@@ -116,13 +116,7 @@ def attach_status(assignments, student):
 def dashboard(request):
     student = request.user
 
-    # Filter by id in a subquery so the count covers every member, not just this student.
-    groups = (
-        StudyGroup.objects.filter(id__in=student.study_groups.values("id"))
-        .select_related("professor")
-        .annotate(student_count=Count("students", distinct=True))
-        .order_by("name")
-    )
+    groups = student.study_groups.order_by("name")
     pending = [
         a
         for a in attach_status(my_assignments(student).order_by("deadline"), student)
@@ -142,8 +136,9 @@ def dashboard(request):
             "pending": pending[:DASHBOARD_LIMIT],
             "pending_count": len(pending),
             "pending_more": max(len(pending) - DASHBOARD_LIMIT, 0),
+            "due_soon_count": sum(1 for a in pending if a.due_soon),
             "recent_grades": graded[:DASHBOARD_LIMIT],
-            "graded_count": graded.count(),
+            "average_grade": graded.aggregate(average=Avg("grade"))["average"],
         },
     )
 
@@ -388,21 +383,29 @@ def bug_new(request):
     )
 
 
+def with_my_attempts(bugs, student):
+    """Annotate each bug with the student's practice attempt count and last attempt time."""
+    mine = Q(submissions__student=student, submissions__assignment=None)
+    return bugs.annotate(
+        my_attempts=Count("submissions", filter=mine),
+        last_attempt=Max("submissions__submitted_at", filter=mine),
+    )
+
+
 @student_required
 def public_bugs(request):
+    """The public bug library. The filters update the list live (student/live-filter.js)."""
     student = request.user
-    bugs = practice_bugs_qs(student).annotate(
-        my_attempts=Count("submissions", filter=Q(submissions__student=student, submissions__assignment=None)),
-        last_attempt=Max(
-            "submissions__submitted_at",
-            filter=Q(submissions__student=student, submissions__assignment=None),
+    library = Bug.objects.filter(visibility=Bug.Visibility.PUBLIC)
+    bugs = with_my_attempts(library, student).annotate(
+        my_copy=Subquery(
+            Bug.objects.filter(copied_from=OuterRef("pk"), created_by=student).order_by("-pk").values("pk")[:1]
         ),
     )
 
     query = request.GET.get("q", "").strip()
     language = request.GET.get("language", "")
     difficulty = request.GET.get("difficulty", "")
-    only_mine = request.GET.get("mine") == "1"
     if query:
         bugs = bugs.filter(Q(title__icontains=query) | Q(description__icontains=query))
     if language:
@@ -411,25 +414,66 @@ def public_bugs(request):
         bugs = bugs.filter(difficulty=difficulty)
     else:
         difficulty = ""
-    if only_mine:
-        bugs = bugs.filter(created_by=student)
 
-    languages = (
-        practice_bugs_qs(student)
-        .order_by(Lower("language"))
-        .values_list(Lower("language"), flat=True)
-        .distinct()
+    context = {
+        "bugs": bugs.select_related("created_by").order_by("title"),
+        "filtered": bool(query or language or difficulty),
+    }
+    if request.GET.get("fragment") == "1":  # only the results, for the live filter
+        return render(request, "student/includes/practice_results.html", context)
+    languages = library.order_by(Lower("language")).values_list(Lower("language"), flat=True).distinct()
+    context.update({
+        "languages": languages,
+        "difficulties": Bug.Difficulty.choices,
+        "filters": {"q": query, "language": language.lower(), "difficulty": difficulty},
+    })
+    return render(request, "student/public_bugs.html", context)
+
+
+@student_required
+@require_POST
+def bug_copy(request, pk):
+    """Copy a public bug into the student's workspace as their own private bug.
+
+    The copy gets the bug's files and visible tests, never its hidden tests. A
+    student keeps one copy per bug: copying again opens the copy they have.
+    """
+    original = get_object_or_404(Bug, pk=pk, visibility=Bug.Visibility.PUBLIC)
+    if original.created_by_id == request.user.pk:
+        messages.info(request, "This bug is already yours.")
+        return redirect("student:practice_workspace", pk=original.pk)
+    copy = Bug.objects.filter(copied_from=original, created_by=request.user).order_by("-pk").first()
+    if copy is not None:
+        messages.info(request, "You already have a copy of this bug. Here it is.")
+        return redirect("student:practice_workspace", pk=copy.pk)
+    copy = Bug.objects.create(
+        title=original.title,
+        description=original.description,
+        buggy_code=original.buggy_code,
+        language=original.language,
+        difficulty=original.difficulty,
+        visibility=Bug.Visibility.PRIVATE,
+        project_files=dict(original.project_files or {}),
+        tests_code=original.tests_code,
+        entry_file=original.entry_file,
+        created_by=request.user,
+        copied_from=original,
     )
+    messages.success(request, f'"{original.title}" was copied to your workspace. Only you can see this copy.')
+    return redirect("student:practice_workspace", pk=copy.pk)
+
+
+@student_required
+def my_workspace(request):
+    """The student's own bugs: the ones they wrote and the ones they copied."""
+    mine = with_my_attempts(Bug.objects.filter(created_by=request.user), request.user)
+    mine = mine.select_related("copied_from").order_by("-updated_at")
     return render(
         request,
-        "student/public_bugs.html",
+        "student/my_workspace.html",
         {
-            "bugs": bugs.select_related("created_by").order_by("title"),
-            "languages": languages,
-            "difficulties": Bug.Difficulty.choices,
-            "filters": {"q": query, "language": language.lower(), "difficulty": difficulty, "mine": only_mine},
-            "filtered": bool(query or language or difficulty or only_mine),
-            "my_bug_count": Bug.objects.filter(created_by=student).count(),
+            "written": [bug for bug in mine if bug.copied_from_id is None],
+            "copied": [bug for bug in mine if bug.copied_from_id is not None],
         },
     )
 
@@ -525,7 +569,7 @@ def bug_delete(request, pk):
         title = bug.title
         bug.delete()  # its practice attempts are deleted with it
         messages.success(request, f"Bug \"{title}\" deleted.")
-        return redirect("student:public_bugs")
+        return redirect("student:my_workspace")
     return render(
         request,
         "student/bug_confirm_delete.html",

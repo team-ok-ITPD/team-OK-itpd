@@ -1,0 +1,52 @@
+<!-- [Student Dev] Practice library results; the live filter replaces only this part -->
+{% if bugs %}
+  <section class="card table-card">
+    <table class="table">
+      <thead><tr><th>Bug</th><th>Language</th><th>Difficulty</th><th>My attempts</th><th></th></tr></thead>
+      <tbody>
+        {% for bug in bugs %}
+          <tr>
+            <td>
+              <a href="{% url 'student:practice_workspace' bug.pk %}">{{ bug.title }}</a>
+              {% if bug.created_by_id == user.id %}<span class="badge small accent">Mine</span>{% endif %}
+              <div class="text-subtle">{{ bug.description|truncatechars:90 }}</div>
+            </td>
+            <td><span class="badge small">{{ bug.language }}</span></td>
+            <td><span class="badge small difficulty-{{ bug.difficulty }}">{{ bug.get_difficulty_display }}</span></td>
+            <td>
+              {% if bug.my_attempts %}
+                {{ bug.my_attempts }} <span class="text-subtle">· last {{ bug.last_attempt|date:"M j" }}</span>
+              {% else %}
+                <span class="text-subtle">Not tried</span>
+              {% endif %}
+            </td>
+            <td>
+              <div class="row">
+                <a class="button small {% if bug.my_attempts %}secondary{% else %}primary{% endif %}" href="{% url 'student:practice_workspace' bug.pk %}">
+                  {% if bug.my_attempts %}Continue{% else %}Practice{% endif %}
+                </a>
+                {% if bug.created_by_id == user.id %}
+                  <a class="button small ghost" href="{% url 'student:bug_edit' bug.pk %}">Edit</a>
+                {% elif bug.my_copy %}
+                  <a class="button small ghost" href="{% url 'student:practice_workspace' bug.my_copy %}">Open my copy</a>
+                {% else %}
+                  <form method="post" action="{% url 'student:bug_copy' bug.pk %}">
+                    {% csrf_token %}
+                    <button class="button small ghost" type="submit">Copy to my workspace</button>
+                  </form>
+                {% endif %}
+              </div>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </section>
+{% elif filtered %}
+  <div class="empty"><strong>No bugs match these filters.</strong><span>Try another language or difficulty, or clear the search.</span></div>
+{% else %}
+  <div class="empty">
+    <strong>No practice bugs yet.</strong>
+    <span>Bugs appear here when a professor publishes one, or <a href="{% url 'student:bug_create' %}">generate one with AI</a>.</span>
+  </div>
+{% endif %}
