@@ -1,5 +1,34 @@
 # Week 10 AI usage
 
+## 2026-12-03 professor demo preparation
+
+Codex pulled `main` before editing, reproduced closed-round assignment failure
+in the browser and corrected it with archival preservation. It implemented
+separate visible/hidden test storage, import, generation and workspace filtering;
+added a versioned generation-rules MD, endpoint/model reuse and an explicit API
+connection check; and added regression coverage. Browser checks imported real
+ZIPs and assigned a demo bug. Real isolated Python and JavaScript runs observed
+3/3 visible samples, 3/5 for the buggy program and 5/5 after its fix.
+
+Synthetic demonstration attempts were submitted through the real callback and
+left in an open local assignment for the owner to inspect. No live AI provider
+request was made or claimed successful: credentials were absent in the inspected local
+database/environment and their location was requested from the owner. Existing
+Customer records and human-session evidence were not changed.
+
+Codex also refreshed the local student IDE image, retained author Save project
+in the shared extension and corrected stale extension-test mocks. The updated
+container ran visible tests and reached the platform. Credentials were requested
+from the owner; the initial controlled responses were not a live AI test.
+
+After the owner saved OpenRouter credentials, Codex performed a successful live
+connection check and generated an actual private exercise through the professor
+form using the configured MD. Its three visible and five hidden tests ran in
+Docker: generated buggy source scored 3/8 and an independently corrected
+candidate scored 8/8. The candidate stayed in memory; no reference solution or
+key value was stored in repository files. This verifies the observed live flow,
+not Customer acceptance or a deployment/release.
+
 ## 2026-11-28 functional verification
 
 OpenCode (GPT-6.1 Sol) inspected the v2 application, ran automated tests,

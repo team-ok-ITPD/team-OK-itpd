@@ -11,10 +11,16 @@
 <form class="form" method="post" autocomplete="off">{% csrf_token %}
 {{ form.non_field_errors }}
 <label class="field">Provider{{ form.provider }}{{ form.provider.errors }}</label>
+<label class="field">{{ form.endpoint.label }}{{ form.endpoint }}{{ form.endpoint.errors }}<small class="field-hint">{{ form.endpoint.help_text }}</small></label>
+<label class="field">{{ form.model.label }}{{ form.model }}{{ form.model.errors }}</label>
 <p class="field-hint">Choose the service that issued your personal key. An empty key always uses the platform credentials and provider.</p>
 <label class="field">Personal API key{{ form.key }}{{ form.key.errors }}<small class="field-hint">{{ form.key.help_text }}</small></label>
 <p class="field-hint">Keys are encrypted at rest and never displayed again. Keep your key private.</p>
 <button class="button primary">Save credentials</button>
+</form>
+<form method="post" action="{% url 'professor:test-agent' %}">{% csrf_token %}
+<button class="button secondary" type="submit">Test saved connection</button>
+<p class="field-hint">Sends one small connection check using the saved settings. Save changed credentials first.</p>
 </form>
 </section>
 {% endblock %}

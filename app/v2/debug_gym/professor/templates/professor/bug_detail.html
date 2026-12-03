@@ -22,6 +22,7 @@
     <p class="text-muted">This public exercise is read-only. Assign it to your group to create your own private copy.</p>
     {% endif %}
     <h3>Project files</h3>
+    <p class="field-hint">Visible test functions: {{ bug.visible_test_count }} · Hidden verification functions: {{ bug.hidden_test_count }}. Hidden tests stay on the backend when assigned.</p>
     <ul class="project-files">{% for name in bug.project_files %}<li><code>{{ name }}</code></li>{% empty %}<li>Legacy source file</li>{% endfor %}</ul>
     <p class="field-hint">Revision {{ bug.revision }} · Updated {{ bug.updated_at|date:"M j, H:i" }}</p>
   </section>
@@ -46,6 +47,7 @@
     <h2 id="catalog-assignment-title">Assign to group</h2>
     <p id="catalog-exercise-title" class="text-muted"></p>
     <p class="field-hint">Another author's public exercise will become your private copy, linked to the original.</p>
+    <p class="field-hint">Assigning a previously closed or reviewed exercise starts a new round and archives the old results.</p>
     <form id="catalog-assignment-form" class="form" method="post">{% csrf_token %}
       <label class="field">Group<select name="group" required>
         <option value="">Choose a group</option>

@@ -16,7 +16,7 @@
 <p class="text-muted">Compress your project folder into a ZIP. The exercise starts private.
 {% if group %}It will also be assigned to {{ group }} without a deadline. You can set one from the group afterwards.{% endif %}</p>
 <form class="form" method="post" enctype="multipart/form-data">{% csrf_token %}
-<p class="field-hint">Required: title, language and ZIP project. Maximum ZIP size: 5 MB; expanded contents: 5 MB and 100 text files. Description and difficulty are optional. The entry file is detected automatically when unambiguous.</p>
+<p class="field-hint">Required: title, language and project ZIP. Put 3–4 visible sample tests beside the source. Upload hidden verification tests in a separate ZIP below. Each ZIP is limited to 5 MB; the combined project has at most 100 files and 5 MB of expanded text. Hidden files are never included in the student workspace.</p>
 {% if group %}<input type="hidden" name="group" value="{{ group.pk }}">{% endif %}
 {{ form.non_field_errors }}
 {% for field in form %}<label class="field">{{ field.label }}{{ field }}

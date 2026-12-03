@@ -170,6 +170,7 @@ class Bug(models.Model):
     difficulty = models.CharField(max_length=10, choices=Difficulty.choices, blank=True, default=Difficulty.EASY)
     visibility = models.CharField(max_length=10, choices=Visibility.choices)
     project_files = models.JSONField(default=dict, blank=True)
+    hidden_tests = models.JSONField(default=dict, blank=True)
     compose_config = models.TextField(blank=True)
     dockerfile_config = models.TextField(blank=True)
     # Older single-file test field, still used by the professor pages. Tests also live
@@ -198,6 +199,21 @@ class Bug(models.Model):
 
     def __str__(self):
         return self.title
+
+    @property
+    def visible_test_files(self):
+        from .projects import is_test_file, project_files
+        return {name: source for name, source in project_files(self).items() if is_test_file(name)}
+
+    @property
+    def visible_test_count(self):
+        from .projects import test_function_count
+        return test_function_count(self.visible_test_files)
+
+    @property
+    def hidden_test_count(self):
+        from .projects import test_function_count
+        return test_function_count(self.hidden_tests)
 
 
 class Assignment(models.Model):

@@ -3,21 +3,24 @@ from core.agents import AgentError, ask_agent
 from core.models import Bug
 from core.projects import validate_project
 from core.runtime import RuntimeError, verify
+from core.projects import validate_hidden_tests, verification_files
+from django.conf import settings
 
 
-def generate(user, prompt, language, test_count):
-    result = ask_agent(user, (
-        "Create a self-contained debugging exercise for the requested language. "
-        "Use pytest for Python, or node:test and node:assert for JavaScript. "
-        "Use .test.js names for JavaScript. Return title, description, "
-        "entry_file, project_files (relative path to UTF-8 source). Do not return a reference solution. "
-        "Include exactly the requested number of individual tests. "
-        "Tests must assert the intended behavior. At least one must fail on the buggy source. "
-        "Use only the standard library and pytest. No installation or network access. "
-        "The files should be at the project root, including the entry file."
-    ), {"prompt": prompt, "language": language, "tests": test_count})
+def generate(user, prompt, language, test_count, *, visible_test_count=3):
+    try:
+        rules = settings.DEBUG_GYM_GENERATION_RULES_FILE.read_text(encoding="utf-8")
+    except (OSError, UnicodeError):
+        raise AgentError("Generation rules are unavailable. Ask the administrator to restore the configured MD file.")
+    if not rules.strip() or len(rules.encode()) > 50_000:
+        raise AgentError("The generation rules MD file must contain 1–50000 bytes.")
+    result = ask_agent(user, rules, {"prompt": prompt, "language": language,
+        "visible_tests": visible_test_count, "hidden_tests_count": test_count})
     try:
         files = validate_project(result["project_files"], result["entry_file"])
+        hidden = validate_hidden_tests(result["hidden_tests"], language)
+        if not hidden:
+            raise ValueError()
         title, description = result["title"], result["description"]
         if not all(isinstance(text, str) for text in (title, description)) or not title.strip():
             raise ValueError()
@@ -26,10 +29,14 @@ def generate(user, prompt, language, test_count):
         bug = Bug(
             title=title, description=description, language=language,
             entry_file=result["entry_file"], project_files=files, difficulty="easy",
+            hidden_tests=hidden,
             buggy_code=files[result["entry_file"]], visibility="private", created_by=user,
         )
+        verification_files(bug)
+        visible_passed, visible_total = verify(bug, bug.buggy_code, include_hidden=False)
         broken_passed, broken_total = verify(bug, bug.buggy_code)
-        if broken_total != test_count or broken_passed == broken_total:
+        if (visible_total != visible_test_count or broken_total != visible_test_count + test_count
+                or broken_passed - visible_passed >= test_count):
             raise AgentError("Generated tests did not validate the exercise. Try a more specific prompt.")
         return bug
     except (KeyError, TypeError, ValueError) as error:
@@ -51,7 +58,7 @@ def analyze(user, bug, submissions):
         "Do not accuse a student or assign a grade. Return reviews: an array with one object "
         "for every submission_id, suspicious (boolean), reason (short evidence-based text). "
         "Findings are advisory and require professor review."
-    ), {"description": bug.description, "tests": bug.project_files or bug.tests_code, "submissions": snapshot})
+    ), {"description": bug.description, "tests": verification_files(bug), "submissions": snapshot})
     try:
         reviews = result["reviews"]
         if not isinstance(reviews, list) or len(reviews) != len(submissions):

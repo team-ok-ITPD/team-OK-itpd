@@ -2,7 +2,7 @@
   "name": "debug-gym",
   "displayName": "Debug Gym",
   "description": "Test and submit Debug Gym v2 bug fixes from VS Code.",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "publisher": "team-ok-itpd",
   "license": "MIT",
   "engines": {
