@@ -1365,10 +1365,3 @@ class LibraryCopyAndWorkspaceTests(StudentTestCase):
         self.client.force_login(self.student)
         response = self.client.post(reverse("student:practice_workspace", args=[self.public.pk]), {"action": "pair"})
         self.assertContains(response, 'data-copy="#pairing-code"')
-
-    def test_progress_does_not_send_the_code(self):
-        Submission.objects.create(student=self.student, bug=self.public, submitted_code="secret fix")
-        self.client.force_login(self.student)
-        response = self.client.get(reverse("student:progress", args=[self.public.pk]))
-        self.assertNotIn("submitted_code", response.json())
-

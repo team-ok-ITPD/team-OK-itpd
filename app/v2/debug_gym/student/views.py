@@ -627,4 +627,5 @@ def progress(request, pk):
         "passed": latest.tests_passed if latest else None,
         "total": latest.tests_total if latest else None,
         "submitted": latest.submitted_at.isoformat() if latest else None,
+        "submitted_code": latest.submitted_code if latest else None,
     })
