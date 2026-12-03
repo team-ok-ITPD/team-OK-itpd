@@ -19,6 +19,7 @@ urlpatterns = [
     path("bugs/<int:pk>/", views.bug_detail, name="bug"),
     path("bugs/<int:pk>/assign/", views.catalog_assign, name="catalog-assign"),
     path("settings/", views.settings_page, name="settings"),
+    path("settings/test/", views.test_agent_connection, name="test-agent"),
     path("bugs/<int:pk>/publish/", views.publish, name="publish"),
     path("bugs/<int:pk>/unpublish/", views.unpublish, name="unpublish"),
 ]

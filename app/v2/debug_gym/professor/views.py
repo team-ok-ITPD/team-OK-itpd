@@ -16,7 +16,7 @@ from django.conf import settings
 
 from core.models import AgentCredential, Assignment, Bug, StudyGroup, Submission, User
 from core.permissions import RoleRequiredMixin, professor_required
-from core.agents import AgentError, save_key
+from core.agents import AgentError, ask_agent, save_key
 from core.runtime import RuntimeError
 from app.adel_b.bugs.verification import VerificationBusy
 
@@ -232,7 +232,7 @@ def catalog(request):
     template = "professor/catalog_cards.html" if request.GET.get("fragment") == "1" else "professor/bugs_list.html"
     return render(request, template, {
         "bugs": bugs.order_by("title"), "query": query, "visibility": visibility, "owner": owner, "group": group,
-        "groups": StudyGroup.objects.filter(professor=request.user).order_by("name", "group_number"),
+        "groups": StudyGroup.objects.filter(professor=request.user, is_active=True).order_by("name", "group_number"),
     })
 
 
@@ -292,6 +292,7 @@ def create_exercise(request):
             bug.created_by = request.user
             bug.visibility = Bug.Visibility.PRIVATE
             bug.project_files = form.cleaned_data["project"]
+            bug.hidden_tests = form.cleaned_data["hidden_tests"]
             bug.entry_file = form.cleaned_data["entry_file"]
             bug.buggy_code = bug.project_files[form.cleaned_data["entry_file"]]
             bug.dockerfile_config = form.cleaned_data["dockerfile"]
@@ -313,9 +314,12 @@ def create_exercise(request):
 def settings_page(request):
     credential = AgentCredential.objects.filter(user=request.user).first()
     form = KeyForm(request.POST if request.method == "POST" else None,
-                   initial={"provider": credential.provider if credential else "openai"})
+                   initial={"provider": credential.provider if credential else "openai",
+                            "endpoint": credential.endpoint if credential else "",
+                            "model": credential.model if credential else ""})
     if request.method == "POST" and form.is_valid():
-        save_key(request.user, form.cleaned_data["key"], form.cleaned_data["provider"])
+        save_key(request.user, form.cleaned_data["key"], form.cleaned_data["provider"],
+                 endpoint=form.cleaned_data["endpoint"], model=form.cleaned_data["model"])
         messages.success(request, "Generation credentials updated.")
         return redirect("professor:settings")
     return render(request, "professor/settings.html", {
@@ -323,6 +327,19 @@ def settings_page(request):
         "has_key": AgentCredential.objects.filter(user=request.user).exists(),
         "platform_key": bool(settings.DEBUG_GYM_AGENT_KEY),
     })
+
+
+@professor_required
+@require_POST
+def test_agent_connection(request):
+    try:
+        result = ask_agent(request.user, 'Connection check. Return exactly {"ok": true}.', {"action": "connection_check"})
+        if result.get("ok") is not True:
+            raise AgentError("The provider answered, but did not return the expected JSON response.")
+        messages.success(request, "API connection successful. The configured endpoint, model and saved credentials work.")
+    except AgentError as error:
+        messages.error(request, str(error))
+    return redirect("professor:settings")
 
 
 @professor_required
@@ -348,7 +365,7 @@ def bug_detail(request, pk):
                     return redirect("professor:bug", pk=pk)
     return render(request, "professor/bug_detail.html", {
         "bug": bug, "form": form, "can_edit": can_edit,
-        "groups": StudyGroup.objects.filter(professor=request.user).order_by("name", "group_number"),
+        "groups": StudyGroup.objects.filter(professor=request.user, is_active=True).order_by("name", "group_number"),
     })
 
 
@@ -363,6 +380,7 @@ def generate_exercise(request):
             bug = generate(
                 request.user, form.cleaned_data["prompt"],
                 form.cleaned_data["language"], form.cleaned_data["test_count"],
+                visible_test_count=form.cleaned_data["visible_test_count"],
             )
             with transaction.atomic():
                 if group:

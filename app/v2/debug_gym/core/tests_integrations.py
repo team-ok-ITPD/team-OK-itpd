@@ -329,17 +329,18 @@ class IntegrationTests(TestCase):
         self.assertEqual(self.send(token).status_code, 400)
         self.assertFalse(Submission.objects.exists())
 
-    @patch("professor.agent_tasks.verify", return_value=(0, 1))
+    @patch("professor.agent_tasks.verify", side_effect=[(0, 1), (0, 2)])
     @patch("professor.agent_tasks.ask_agent")
     def test_generation_validates_bug_tests_and_assigns_group(self, agent, verify):
         agent.return_value = {
             "title": "Generated counter", "description": "Fix this",
             "entry_file": "main.py", "project_files": self.bug.project_files,
+            "hidden_tests": {"test_hidden.py": "from main import count\ndef test_hidden(): assert count() == 1\n"},
 
         }
         self.client.force_login(self.teacher)
         response = self.client.post(reverse("professor:generate"), {
-            "prompt": "Count correctly", "language": "python", "test_count": 1, "group": self.group.pk,
+            "prompt": "Count correctly", "language": "python", "test_count": 1, "visible_test_count": 1, "group": self.group.pk,
         })
         self.assertRedirects(response, reverse("professor:group", args=[self.group.pk]))
         generated = Bug.objects.get(title="Generated counter")
@@ -352,11 +353,12 @@ class IntegrationTests(TestCase):
         agent.return_value = {
             "title": "Invalid generated", "description": "Fix this",
             "entry_file": "main.py", "project_files": self.bug.project_files,
+            "hidden_tests": {"test_hidden.py": "from main import count\ndef test_hidden(): assert count() == 1\n"},
 
         }
         self.client.force_login(self.teacher)
         page = self.client.post(reverse("professor:generate"), {
-            "prompt": "Generate", "language": "python", "test_count": 1,
+            "prompt": "Generate", "language": "python", "test_count": 1, "visible_test_count": 1,
         })
         self.assertContains(page, "Generated tests did not validate")
         self.assertFalse(Bug.objects.filter(title="Invalid generated").exists())

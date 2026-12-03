@@ -14,7 +14,7 @@ from django.conf import settings
 
 from app.adel_b.bugs.ide import IdeError, start_ide
 from app.adel_b.bugs.verification import VerificationGate
-from .projects import entry_path, project_files, python_test_files, validate_project
+from .projects import ProjectError, entry_path, project_files, python_test_files, validate_project, verification_files
 
 gate = VerificationGate(concurrency=2, queue_size=8, wait_timeout=10)
 workspace_lock = threading.Lock()
@@ -28,14 +28,17 @@ class CodeDidNotRun(RuntimeError):
     """The tests could not run with this code (syntax error, crash on import, endless loop)."""
 
 
-def verify(bug, code):
+def verify(bug, code, *, include_hidden=True):
     language = bug.language.lower()
     if language not in ("python", "python3", "python 3", "javascript"):
         raise RuntimeError("Automatic verification supports Python and JavaScript projects.")
-    files = dict(project_files(bug))
-    entry = entry_path(bug)
-    files[entry] = code
-    validate_project(files, entry)
+    try:
+        files = dict(verification_files(bug) if include_hidden else project_files(bug))
+        entry = entry_path(bug)
+        files[entry] = code
+        validate_project(files, entry, allow_hidden=include_hidden)
+    except ProjectError:
+        raise RuntimeError("The exercise test configuration is invalid. Ask its author to check the project.") from None
     if language == "javascript":
         test_files = [name for name in files if name.endswith((".test.js", ".test.mjs", ".test.cjs"))]
         entrypoint = ["/usr/lib/code-server/lib/node"]
@@ -43,9 +46,10 @@ def verify(bug, code):
     else:
         test_files = python_test_files(files)
         entrypoint = ["/opt/debug-gym/bin/python"]
-        command = ["-m", "pytest", "-q", "-p", "no:cacheprovider", "--junitxml=/tmp/report.xml"]
+        command = ["-m", "pytest", "-q", "--import-mode=importlib", "-p", "no:cacheprovider", "--junitxml=/tmp/report.xml"]
     if not test_files:
         raise RuntimeError("Add test files to this exercise before submitting solutions.")
+    command += [str(PurePosixPath("/work") / name) for name in test_files]
     with gate.slot(), tempfile.TemporaryDirectory(prefix="debug-gym-v2-tests-") as directory:
         root = Path(directory)
         root.chmod(0o755)
@@ -120,8 +124,8 @@ def open_workspace(session, token, *, server_url=None, site_url=None):
     site_url = (site_url or settings.DEBUG_GYM_SITE_URL).rstrip("/")
     bug = session.bug
     folder = settings.DEBUG_GYM_WORKSPACES_DIR / str(session.pk)
-    files = project_files(bug)
-    validate_project(files, entry_path(bug))
+    files = verification_files(bug) if session.authoring else project_files(bug)
+    validate_project(files, entry_path(bug), allow_hidden=session.authoring)
     with workspace_lock:
         folder.mkdir(parents=True, exist_ok=True)
         for name, source in files.items():

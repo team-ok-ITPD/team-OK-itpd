@@ -85,6 +85,13 @@
         {% endif %}
       </dl>
     </section>
+    <section class="card stack">
+      <h2 class="card-title">Visible sample tests</h2>
+      <p>{{ bug.visible_test_count }} sample test functions · {{ bug.hidden_test_count }} hidden verification functions.</p>
+      <p class="field-hint">Run the samples in VS Code while debugging. Submission runs both sample and hidden tests on the server; passing samples alone does not guarantee a correct solution.</p>
+      {% for name, source in bug.visible_test_files.items %}<details><summary>{{ name }}</summary><pre class="code"><code>{{ source }}</code></pre></details>
+      {% empty %}<p class="text-muted">No visible sample tests were provided.</p>{% endfor %}
+    </section>
   </aside>
 
   <div class="stack">

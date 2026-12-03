@@ -17,7 +17,7 @@ from django.views.decorators.debug import sensitive_variables
 from django.conf import settings
 
 from .models import Assignment, Bug, Submission, User, WorkspacePairingCode, WorkspaceSession
-from .projects import ProjectError, entry_path, project_files, python_test_files, validate_project
+from .projects import ProjectError, entry_path, project_files, python_test_files, validate_project, split_author_files
 from .bridge import ensure_ide_relay, ide_server_url, site_url
 from .runtime import IdeError, RuntimeError, open_workspace, verify_submission
 from app.adel_b.bugs.verification import VerificationBusy
@@ -201,13 +201,15 @@ def submit(request):
         if digest == session.last_request:
             return JsonResponse(session.last_response)
         if session.authoring:
-            files = validate_project(data["files"], entry_path(session.bug))
+            files = validate_project(data["files"], entry_path(session.bug), allow_hidden=True)
+            visible_files, hidden_files = split_author_files(files, entry_path(session.bug), session.bug.language.lower())
             if files[entry_path(session.bug)] != code:
                 raise ProjectError("The source and project snapshot do not match.")
             passed, total = 0, 0
         elif (
             session.bug.language.lower() in ("python", "python3", "python 3")
             and not python_test_files(project_files(session.bug))
+            and not session.bug.hidden_tests
         ):
             passed, total = None, None
         else:
@@ -226,10 +228,12 @@ def submit(request):
             if session.revision != bug.revision:
                 return JsonResponse({"error": "The exercise changed. Reopen it from the website."}, status=409)
             if session.authoring:
-                bug.project_files = files
+                bug.project_files = visible_files
+                bug.hidden_tests = hidden_files
+                bug.tests_code = ""
                 bug.buggy_code = code
                 bug.revision += 1
-                bug.save(update_fields=("project_files", "buggy_code", "revision", "updated_at"))
+                bug.save(update_fields=("project_files", "hidden_tests", "tests_code", "buggy_code", "revision", "updated_at"))
                 session.revision = bug.revision
                 result = {"saved": True, "revision": bug.revision}
             else:

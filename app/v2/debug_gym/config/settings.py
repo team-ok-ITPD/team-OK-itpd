@@ -130,6 +130,7 @@ DEBUG_GYM_WORKSPACES_DIR = WORKSPACES_DIR
 STUDENT_WORKSPACES_DIR = WORKSPACES_DIR / "students"
 DEBUG_GYM_AGENT_URL = os.getenv("DEBUG_GYM_AGENT_URL", "https://api.openai.com/v1/chat/completions")
 DEBUG_GYM_AGENT_MODEL = os.getenv("DEBUG_GYM_AGENT_MODEL", "gpt-4.1-mini")
+DEBUG_GYM_GENERATION_RULES_FILE = Path(os.getenv("DEBUG_GYM_GENERATION_RULES_FILE", str(BASE_DIR / "professor" / "generation-rules.md")))
 DEBUG_GYM_AGENT_KEY = os.getenv("DEBUG_GYM_AGENT_KEY", "")
 DEBUG_GYM_KEY_FILE = BASE_DIR / ".agent-encryption-key"
 DATA_UPLOAD_MAX_MEMORY_SIZE = 6_000_000
