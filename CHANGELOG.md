@@ -8,6 +8,14 @@ the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- Professor creation separates visible sample tests from backend-only hidden
+  verification ZIPs. Generation uses configurable MD rules and separate counts;
+  student pages, pairing and workspaces never receive hidden test files.
+- Professor settings honor saved endpoint/model values and offer a saved API
+  connection check. Reassigning a closed exercise starts a fresh round while
+  archiving previous results, instead of refusing the assignment.
+- The current v2 VS Code extension retains professor Save project alongside
+  student Test/Submit, preserving separate hidden tests on author saves.
 - Teaching groups have group names and optional course text. Separate number
   inputs and number suffixes are removed; legacy numbers remain stored for
   CSV compatibility. Reversible deactivation preserves student memberships,

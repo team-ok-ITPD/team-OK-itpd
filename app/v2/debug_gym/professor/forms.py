@@ -6,9 +6,43 @@ import re
 from zipfile import BadZipFile, ZipFile
 
 from core.models import AgentCredential, Assignment, Bug, StudyGroup
-from core.projects import ProjectError, validate_project
+from core.projects import ProjectError, validate_project, validate_hidden_tests, verification_files
 
 LANGUAGES = [("python", "Python 3"), ("javascript", "JavaScript / Node.js")]
+
+
+def read_project_zip(upload):
+    if not upload.name.lower().endswith(".zip"):
+        raise forms.ValidationError("Choose a .zip project archive.")
+    if upload.size > 5_000_000:
+        raise forms.ValidationError("The ZIP exceeds 5 MB.")
+    files = {}
+    try:
+        with ZipFile(upload) as archive:
+            entries = archive.infolist()
+            if len(entries) > 100 or sum(info.file_size for info in entries) > 5_000_000:
+                raise forms.ValidationError("Use at most 100 files and 5 MB of expanded content.")
+            for info in entries:
+                path = PurePosixPath(info.filename)
+                if (
+                    path.is_absolute() or ".." in path.parts or "\\" in info.filename
+                    or ":" in info.filename
+                    or ((info.external_attr >> 16) & 0o170000) == 0o120000
+                ):
+                    raise forms.ValidationError("Use relative paths and regular files in the ZIP.")
+                if info.is_dir():
+                    continue
+                name = str(path)
+                if name in files:
+                    raise forms.ValidationError("The ZIP contains duplicate file paths.")
+                if any(part in (".git", ".env", "__pycache__", "node_modules") for part in path.parts):
+                    raise forms.ValidationError("Remove secrets, Git data and generated dependencies from the ZIP.")
+                files[name] = archive.read(info).decode("utf-8")
+    except (BadZipFile, UnicodeError, RuntimeError, NotImplementedError, OSError):
+        raise forms.ValidationError("Upload a valid ZIP containing UTF-8 text files.")
+    if not files:
+        raise forms.ValidationError("The project is empty.")
+    return files
 
 
 def accessible_bugs(user):
@@ -46,9 +80,12 @@ class DeadlineForm(forms.ModelForm):
 class ExerciseForm(forms.ModelForm):
     language = forms.ChoiceField(choices=LANGUAGES)
     project = forms.FileField(
-        required=True, help_text="ZIP of the project folder. Text files only, up to 5 MB and 100 files.",
+        required=True, label="Project and visible sample tests (ZIP)", help_text="Include source and 3–4 sample tests students can inspect and run. Up to 5 MB and 100 text files.",
         widget=forms.ClearableFileInput(attrs={"accept": ".zip,application/zip"}),
     )
+    hidden_tests = forms.FileField(required=False, label="Hidden verification tests (ZIP, optional)",
+        help_text="Backend-only test files. They are never sent to student pages or VS Code. Python tests import your source module as usual.",
+        widget=forms.ClearableFileInput(attrs={"accept": ".zip,application/zip"}))
     entry_file = forms.CharField(required=False, help_text="Optional when there is one source file or a main.py/main.js. Otherwise enter its path inside the ZIP.")
     dockerfile = forms.FileField(required=False, label="Dockerfile (optional)",
                                 help_text="Dockerfile as UTF-8 text, up to 50 KB. Stored with the project; automatic image builds are not enabled.")
@@ -62,38 +99,16 @@ class ExerciseForm(forms.ModelForm):
         }
 
     def clean_project(self):
-        upload = self.cleaned_data["project"]
-        if not upload.name.lower().endswith(".zip"):
-            raise forms.ValidationError("Choose a .zip project archive.")
-        if upload.size > 5_000_000:
-            raise forms.ValidationError("The ZIP exceeds 5 MB.")
-        files = {}
+        return read_project_zip(self.cleaned_data["project"])
+
+    def clean_hidden_tests(self):
+        upload = self.cleaned_data.get("hidden_tests")
+        if not upload:
+            return {}
         try:
-            with ZipFile(upload) as archive:
-                entries = archive.infolist()
-                if len(entries) > 100 or sum(info.file_size for info in entries) > 5_000_000:
-                    raise forms.ValidationError("Use at most 100 files and 5 MB of expanded content.")
-                for info in entries:
-                    path = PurePosixPath(info.filename)
-                    if (
-                        path.is_absolute() or ".." in path.parts or "\\" in info.filename
-                        or ":" in info.filename
-                        or ((info.external_attr >> 16) & 0o170000) == 0o120000
-                    ):
-                        raise forms.ValidationError("Use relative paths and regular files in the ZIP.")
-                    if info.is_dir():
-                        continue
-                    name = str(path)
-                    if name in files:
-                        raise forms.ValidationError("The ZIP contains duplicate file paths.")
-                    if any(part in (".git", ".env", "__pycache__", "node_modules") for part in path.parts):
-                        raise forms.ValidationError("Remove secrets, Git data and generated dependencies from the ZIP.")
-                    files[name] = archive.read(info).decode("utf-8")
-        except (BadZipFile, UnicodeError, RuntimeError, NotImplementedError, OSError):
-            raise forms.ValidationError("Upload a valid ZIP containing UTF-8 text files.")
-        if not files:
-            raise forms.ValidationError("The project is empty.")
-        return files
+            return validate_hidden_tests(read_project_zip(upload), self.cleaned_data.get("language"))
+        except ProjectError as error:
+            raise forms.ValidationError(str(error))
 
     def clean_dockerfile(self):
         upload = self.cleaned_data.get("dockerfile")
@@ -131,6 +146,7 @@ class ExerciseForm(forms.ModelForm):
         elif files is not None:
             try:
                 validate_project(files, data["entry_file"])
+                verification_files(Bug(project_files=files, entry_file=data["entry_file"], language=data.get("language", ""), hidden_tests=data.get("hidden_tests", {})))
             except ProjectError as error:
                 self.add_error("project", str(error))
         return data
@@ -139,16 +155,34 @@ class ExerciseForm(forms.ModelForm):
 class GenerateForm(forms.Form):
     prompt = forms.CharField(max_length=5000, widget=forms.Textarea(attrs={"rows": 5}))
     language = forms.ChoiceField(choices=LANGUAGES)
-    test_count = forms.IntegerField(min_value=1, max_value=30, initial=5)
+    visible_test_count = forms.IntegerField(min_value=1, max_value=10, initial=3, required=False,
+        label="Visible sample tests", help_text="Recommended: 3–4 examples available to students.")
+    test_count = forms.IntegerField(min_value=1, max_value=30, initial=5, label="Hidden verification tests")
+
+    def clean_visible_test_count(self):
+        return self.cleaned_data.get("visible_test_count") or 3
 
 
 class KeyForm(forms.Form):
     provider = forms.ChoiceField(choices=AgentCredential.Provider.choices)
+    endpoint = forms.URLField(required=False, max_length=500, label="API endpoint (optional)",
+        help_text="Your existing OpenAI-compatible HTTPS chat completions endpoint. Leave empty for the provider default.")
+    model = forms.CharField(required=False, max_length=100, label="Model (optional)")
     key = forms.CharField(
         required=False, max_length=512, strip=True,
         widget=forms.PasswordInput(attrs={"autocomplete": "new-password"}),
         help_text="Save a new key to replace yours. Save an empty field to use the platform default.",
     )
+
+    def clean_endpoint(self):
+        endpoint = self.cleaned_data.get("endpoint", "")
+        if endpoint:
+            from student.ai import AIError, check_endpoint
+            try:
+                check_endpoint(endpoint)
+            except (AIError, ValueError) as error:
+                raise forms.ValidationError(str(error))
+        return endpoint
 
 
 class ExerciseDetailsForm(forms.ModelForm):
@@ -167,4 +201,4 @@ class CatalogAssignmentForm(forms.Form):
 
     def __init__(self, *args, professor, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields["group"].queryset = StudyGroup.objects.filter(professor=professor)
+        self.fields["group"].queryset = StudyGroup.objects.filter(professor=professor, is_active=True)

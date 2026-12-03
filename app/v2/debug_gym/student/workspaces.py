@@ -69,7 +69,7 @@ def is_test_file(name):
 
 def project_has_tests(bug):
     """Whether the server can verify submissions (core.runtime.verify needs test files)."""
-    return any(is_test_file(name) for name in project_files(bug))
+    return bool(bug.hidden_tests) or any(is_test_file(name) for name in project_files(bug))
 
 
 def has_tests(bug):

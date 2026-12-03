@@ -1,7 +1,7 @@
 # Teaching Workflow
 
 This page records the requested v2 professor workflow and its local review
-status on 2026-11-20. The source is the project owner's instructions in the
+status on 2026-12-03. The source is the project owner's instructions in the
 development chat. Customer decision records retain their own sources.
 
 ## Current Iteration
@@ -9,7 +9,7 @@ development chat. Customer decision records retain their own sources.
 | Capability | Local implementation |
 | --- | --- |
 | Groups and students | The professor sees only administrator-assigned groups and their members. A separate free-text course field is editable only by administrators. |
-| Assigning an exercise | Assigning another author's public exercise creates an independent private copy owned by the professor, including code, tests and project configuration. Its description links to the original. Owned exercises are assigned directly. Each new assignment belongs to one group. |
+| Assigning an exercise | Another author's public exercise becomes an owned private copy including both test suites and configuration, with a source link. Active unreviewed owned assignments are updated; reassigning a closed/reviewed exercise archives the old round and starts a new one. Only active owned groups can receive assignments. |
 | Deadline | Optional, entered in UTC and stored independently for each exercise/group assignment. Reassigning an active, unreviewed owned exercise updates that group's assignment. Legacy multi-group records are split with submission history retained. |
 | Result availability | After the deadline or manual closure. Without a deadline, manual closure is required. |
 | Result table | Student full name, email and best verified test counts. Missing counts show Awaiting verification. |
@@ -18,7 +18,8 @@ development chat. Customer decision records retain their own sources.
 | Project import | ZIP only, limited to 5 MB compressed, 5 MB expanded and 100 text files, checked on the server. Title, language and project are required; description and difficulty are optional. The entry file is detected when unambiguous. |
 | Creation from a group | Upload and generation use separate keyboard-accessible tabs. Saves a private exercise and its assignment together, then returns to that group. Validation errors keep the relevant tab open. |
 | Environment configuration | An optional UTF-8 Dockerfile up to 50 KB is stored with the exercise. It must contain FROM. Dockerfile upload replaces Compose upload; legacy stored Compose text is retained separately. Uploaded Dockerfiles are not built or executed yet. |
-| Generation | A prompt, Python or JavaScript, and a test count. Generated projects must run the requested number of tests and fail at least one on the buggy source. Reference solutions are neither requested nor stored; this check does not establish that the tests accept every correct implementation. |
+| Generation | A prompt, Python or JavaScript, visible sample count (default 3) and hidden verification count (default 5). The configured MD rules are read for every request. Both counts are checked through actual container runs, and at least one hidden test must fail on the buggy program. No reference solution is generated or stored. |
+| Test visibility | Public source/sample files and backend-only hidden test files are stored separately. ZIP import has separate project/sample and hidden-test uploads. Student pages, browser workspaces and local VS Code pairing receive only visible files. Submission runs both suites; counts are authoritative server results. |
 | Personal API key | Professor settings stores an encrypted personal key and provider choice (OpenAI, OpenRouter or the platform provider). An empty personal key uses both the internal platform key and its configured provider. |
 | Suspicion analysis | A worker reviews every submitted attempt once after the deadline, or after manual closure for an assignment without a deadline. Advisory findings appear beside the student and in CSV. |
 | Browser VS Code | Reuses code-server and the Debug GYM extension from the original app. Professors save project snapshots; students submit source for server verification. |
@@ -64,7 +65,9 @@ logins to the ignored `app/v2/debug_gym/DEMO_ACCOUNTS.md`.
 | `DEBUG_GYM_AGENT_KEY` | Internal fallback key, available to both web process and review worker. |
 | `DEBUG_GYM_AGENT_URL` | Server-controlled Chat Completions endpoint, defaulting to OpenAI. |
 | `DEBUG_GYM_AGENT_MODEL` | Provider model name, defaulting to `gpt-4.1-mini`. |
+| `DEBUG_GYM_GENERATION_RULES_FILE` | Generation rules MD; defaults to `app/v2/debug_gym/professor/generation-rules.md`. Missing/empty/oversized rules fail before any provider request. |
 | `DEBUG_GYM_IDE_IMAGE` | Common workspace and test image, defaulting to `debug-gym-ide`. |
+| `DEBUG_GYM_STUDENT_IDE_IMAGE` | Student code-server image, defaulting to `debug-gym-v2-ide`. Rebuild it after extension changes. |
 | `DEBUG_GYM_SITE_URL` | Browser-facing platform URL. |
 | `DEBUG_GYM_IDE_SERVER_URL` | Platform address reachable from the VS Code container. |
 
@@ -82,6 +85,15 @@ Personal OpenAI keys route to OpenAI. OpenRouter uses its documented
 For OpenRouter, a model without a provider prefix receives `openai/`.
 The platform-provider option preserves the server-configured endpoint and model.
 Selecting a personal provider never routes the internal platform key to it.
+Saved personal endpoint/model overrides are honored by the professor flow.
+Custom endpoints use the public-HTTPS validation and no-redirect transport shared
+with student AI settings. Test saved connection sends a small explicit check;
+generation and review do not use an arbitrary endpoint from the exercise prompt.
+
+Visible test-function counts are detected from uploaded source. Parametrized or
+dynamic manual tests may execute more cases than this static function count;
+submission totals always come from the runner. Generated rules require simple
+named test functions/calls to make requested and executed counts comparable.
 
 ## Verification And Limits
 
@@ -93,9 +105,23 @@ student fix, observed a server-computed 2/2 result and exported it after closure
 Separate real-container checks observed 0/1 before and 1/1 after a fix in both
 Python and JavaScript.
 
-The provider integration is tested with controlled responses. No live provider
-request has been verified because no key is configured. Visual browser QA was
-unavailable; page rendering and normal HTTP entry points were checked.
+On December 3, browser checks reproduced and fixed closed-round reassignment,
+imported two real ZIP archives and assigned the resulting 3-visible/2-hidden bug.
+Real Python and JavaScript containers observed 3/3 visible samples, 3/5 on the
+buggy program and 5/5 after the fix. No hidden source appeared in student pairing
+payloads, workspaces or pages. See [the professor demo steps](professor-demo.md).
+
+The student image was rebuilt locally with extension 0.2.2. An actual student
+browser workspace launched, ran three sample tests and reached the platform
+from inside Docker. The shared extension preserves professor Save project,
+including the private verification namespace but excluding connection metadata.
+
+The provider integration has controlled-response and rule-file regression tests.
+After the owner configured credentials on December 3, a live OpenRouter connection
+check and actual generation through the professor form succeeded. The private
+exercise contained three visible and five hidden tests: buggy code scored 3/8,
+and an independently corrected candidate scored 8/8 in Docker. The candidate
+was checked in memory and was not stored as a reference solution.
 
 Per-exercise dependency installation and building uploaded Dockerfiles remain
 outside this iteration. Both language runners use the common prebuilt image.

@@ -6,6 +6,7 @@ const fs = require("fs");
 const os = require("os");
 const path = require("path");
 const vscode = require("vscode");
+const { projectSnapshot } = require("./snapshot");
 const { parseJUnit } = require("./junit");
 const { normalizePairingCode, validateBundle, writeWorkspace } = require("./local-workspace");
 const { siteLink } = require("./links");
@@ -284,6 +285,10 @@ function activate(context) {
   submitButton.tooltip = "Submit your fix to Debug Gym";
   submitButton.command = "debugGym.submit";
   const startConfig = workspaceFolder() && readConfig(workspaceFolder());
+  if (Number(startConfig?.protocol) >= 2 && startConfig.mode === "author") {
+    submitButton.text = "$(cloud-upload) Save project";
+    submitButton.tooltip = "Save exercise source and test suites to Debug Gym";
+  }
   // A code-server workspace is provisioned by the website and already has a
   // server-issued token. Pairing/pulling is only for a separate local VS Code.
   function updateWorkspaceMode() {
@@ -386,6 +391,7 @@ function activate(context) {
       );
       return;
     }
+    const authoring = Number(config.protocol) >= 2 && config.mode === "author";
     submitButton.text = "$(sync~spin) Submitting...";
     try {
       const token = await workspaceToken(context, config);
@@ -396,7 +402,7 @@ function activate(context) {
 
       // Run the tests first so the student sees how the fix does; the professor still grades it.
       let testSummary = "";
-      if (config.tests) {
+      if (!authoring && config.tests) {
         const outcome = await runTests();
         if (outcome) {
           testSummary = summarize(outcome.results);
@@ -411,11 +417,17 @@ function activate(context) {
       const response = await fetch(`${config.server}${endpoint}`, {
         method: "POST",
         headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
-        body: JSON.stringify(sessionProtocol ? { bug: config.bug, code } : { code }),
+        body: JSON.stringify(sessionProtocol ? { bug: config.bug, code,
+          ...(authoring ? {files: projectSnapshot(folder)} : {}) } : { code }),
       });
       const payload = await response.json().catch(() => ({}));
       if (!response.ok) {
         throw new Error(payload.error || `The server answered with HTTP ${response.status}.`);
+      }
+      if (authoring) {
+        if (!payload.saved) throw new Error("The server did not confirm the project save.");
+        vscode.window.showInformationMessage("Exercise project saved on Debug Gym.");
+        return;
       }
       const message = payload.attempt
         ? Number.isInteger(payload.attempt.total)
@@ -429,7 +441,7 @@ function activate(context) {
       output.show(true);
       vscode.window.showErrorMessage(`Your fix was not submitted: ${reason}`);
     } finally {
-      submitButton.text = "$(cloud-upload) Submit";
+      submitButton.text = authoring ? "$(cloud-upload) Save project" : "$(cloud-upload) Submit";
     }
   }
 

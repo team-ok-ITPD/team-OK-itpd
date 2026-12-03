@@ -17,6 +17,7 @@ FILES = [
     "links.js",
     "local-workspace.js",
     "python-environment.js",
+    "snapshot.js",
     "media/debug-gym.svg",
 ]
 
