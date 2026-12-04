@@ -821,10 +821,14 @@ class OwnBugTests(StudentTestCase):
         self.client.force_login(self.student)
         url = reverse("student:bug_edit", args=[bug.pk])
         self.assertContains(self.client.get(url), "Save changes")
+        page = self.client.get(url)
+        self.assertNotContains(page, "Who can practise it")
+        self.assertNotContains(page, "Every student")
+        # Even a hand-made request cannot share it: a student's bug is always only for them.
         self.client.post(url, self.form_data(title="Renamed", visibility=Bug.Visibility.PUBLIC))
         bug.refresh_from_db()
         self.assertEqual(bug.title, "Renamed")
-        self.assertEqual(bug.visibility, Bug.Visibility.PUBLIC)
+        self.assertEqual(bug.visibility, Bug.Visibility.PRIVATE)
         self.assertEqual(bug.created_by, self.student)
 
     def test_cannot_edit_or_delete_someone_elses_bug(self):

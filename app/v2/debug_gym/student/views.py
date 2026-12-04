@@ -535,7 +535,7 @@ def bug_create(request):
                 entry_file=entry,
                 language=data["language"],
                 difficulty=data["difficulty"],
-                visibility=data["visibility"],
+                visibility=Bug.Visibility.PRIVATE,  # only the student who made it
                 created_by=request.user,
             )
             messages.success(
