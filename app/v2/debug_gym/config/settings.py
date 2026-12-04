@@ -14,6 +14,8 @@ SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY", "dev-only-insecure-key-change-m
 DEBUG = os.environ.get("DJANGO_DEBUG", "1") == "1"
 # host.docker.internal: the VS Code containers submit fixes through this name.
 ALLOWED_HOSTS = os.environ.get("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1,host.docker.internal").split(",")
+# HTTPS addresses that may post forms, e.g. "https://*.ngrok-free.app" behind a tunnel (comma-separated).
+CSRF_TRUSTED_ORIGINS = [o for o in os.environ.get("DJANGO_CSRF_TRUSTED_ORIGINS", "").split(",") if o]
 # One-click demo sign-in buttons on the login page (needs `manage.py seed_demo`).
 # On by default only while DEBUG is on; never enable it on a public server.
 DEMO_LOGIN = os.environ.get("DJANGO_DEMO_LOGIN", "1" if DEBUG else "0") == "1"

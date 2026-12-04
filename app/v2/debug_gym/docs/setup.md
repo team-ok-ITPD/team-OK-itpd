@@ -98,6 +98,7 @@ The settings read these environment variables. The defaults suit a local run.
 | `DJANGO_SECRET_KEY` | `dev-only-insecure-key-change-me` | Signing key. Set a real one for anything but local use. |
 | `DJANGO_DEBUG` | `1` | Debug mode. `--demo` refuses to run when this is not `1`. |
 | `DJANGO_ALLOWED_HOSTS` | `localhost,127.0.0.1` | Comma-separated host names the server answers to. |
+| `DJANGO_CSRF_TRUSTED_ORIGINS` | empty | Comma-separated `https://` addresses allowed to submit forms, needed behind a tunnel such as ngrok. |
 | `DEBUG_GYM_IDE_IMAGE` | `debug-gym-ide` | Image used by both student and shared IDE launchers; Docker is required for IDE sessions. |
 | `DEBUG_GYM_WORKSPACES_DIR` | `workspaces` next to `manage.py` | Workspace root shared by the two launchers; existing learner files are not reset. |
 
