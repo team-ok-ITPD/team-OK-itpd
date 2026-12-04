@@ -1,5 +1,15 @@
 # Week 10 AI usage
 
+## 2026-12-04 shared platform AI configuration
+
+At the user's request, Codex configured the authorized shared OpenRouter key
+outside Git and restarted the deployed web service. An account without personal
+credentials resolved the shared key and endpoint; the site returned HTTP 200.
+The provider still rejected requests from that host with HTTP 403, including
+requests to its public models endpoint. Successful deployed generation is not
+claimed. Codex added explicit shared-provider selection, fallback/precedence
+regression tests and deployment instructions. No real credentials are committed.
+
 ## 2026-12-03 professor demo preparation
 
 Codex pulled `main` before editing, reproduced closed-round assignment failure

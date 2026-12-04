@@ -63,6 +63,7 @@ logins to the ignored `app/v2/debug_gym/DEMO_ACCOUNTS.md`.
 | Environment variable | Purpose |
 | --- | --- |
 | `DEBUG_GYM_AGENT_KEY` | Internal fallback key, available to both web process and review worker. |
+| `DEBUG_GYM_AGENT_PROVIDER` | Shared provider: `platform` (default, configured URL), `openai`, or `openrouter`. Personal credentials take precedence. |
 | `DEBUG_GYM_AGENT_URL` | Server-controlled Chat Completions endpoint, defaulting to OpenAI. |
 | `DEBUG_GYM_AGENT_MODEL` | Provider model name, defaulting to `gpt-4.1-mini`. |
 | `DEBUG_GYM_GENERATION_RULES_FILE` | Generation rules MD; defaults to `app/v2/debug_gym/professor/generation-rules.md`. Missing/empty/oversized rules fail before any provider request. |
@@ -96,6 +97,36 @@ submission totals always come from the runner. Generated rules require simple
 named test functions/calls to make requested and executed counts comparable.
 
 ## Verification And Limits
+
+### Shared OpenRouter Key
+
+Configure the private environment of both the Django v2 web service and review
+worker, then restart both processes:
+
+```text
+DEBUG_GYM_AGENT_KEY=<set privately on the host>
+DEBUG_GYM_AGENT_PROVIDER=openrouter
+DEBUG_GYM_AGENT_URL=https://openrouter.ai/api/v1/chat/completions
+DEBUG_GYM_AGENT_MODEL=<provider/model available to the key>
+```
+
+For systemd, use an `EnvironmentFile` outside the repository with mode `0600`.
+Attach it to each relevant service through a drop-in, run
+`systemctl daemon-reload`, and restart the services. Never put the real key in
+a PR, command arguments, screenshots or logs. Django does not read the root
+`.env` automatically; root Compose runs the legacy app. The explicit URL also
+supports deployments predating the provider setting.
+
+A user without a personal key uses the shared configuration automatically.
+To switch an existing account to it, clear its personal key in Settings and save.
+Saved personal credentials remain encrypted and take precedence. Verify the
+connection from an account without a personal key after restarting.
+
+A host receiving HTTP 403 even for the public OpenRouter models endpoint needs
+a separate network/provider access investigation; a shared key cannot remove
+that restriction.
+
+### Observed Checks
 
 Automated tests cover credentials, access, deadlines, retries, generation
 validation, one-time scheduled reviews, result export and project imports.

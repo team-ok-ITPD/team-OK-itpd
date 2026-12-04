@@ -8,6 +8,9 @@ the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- Shared AI keys support an explicit provider, including OpenRouter. Personal
+  credentials keep precedence; deployment guidance covers the web and worker.
+
 - Professor creation separates visible sample tests from backend-only hidden
   verification ZIPs. Generation uses configurable MD rules and separate counts;
   student pages, pairing and workspaces never receive hidden test files.
