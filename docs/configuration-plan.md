@@ -98,6 +98,8 @@ The deployment runbook and public configuration shape.
   `app/v2/debug_gym/docs/setup.md`; both launchers honor the configured root.
   Professor AI endpoint/model overrides and `DEBUG_GYM_GENERATION_RULES_FILE`
   are documented in [Teaching workflow](teaching-workflow.md#agent-configuration).
+  Shared AI key/provider settings must reach both the Django web process and
+  review worker. Private environment files remain outside the repository.
   The generation rules MD is versioned; actual API keys remain encrypted in
   local storage or private environment settings.
 - **Connections:**
