@@ -16,25 +16,12 @@
   {% for error in form.non_field_errors %}<p class="alert error">{{ error }}</p>{% endfor %}
 
   {% for field in form %}
-    {% if field.name == "visibility" %}
-      <fieldset class="field visibility-choice{% if field.errors %} has-error{% endif %}">
-        <legend>{{ field.label }}</legend>
-        <div class="row">
-          {% for radio in field %}
-            <label class="radio-option">{{ radio.tag }} {{ radio.choice_label }}</label>
-          {% endfor %}
-        </div>
-        <small class="field-hint">"Every student" puts it in everyone's practice list. You can change this later.</small>
-        {% for error in field.errors %}<small class="field-error">{{ error }}</small>{% endfor %}
-      </fieldset>
-    {% else %}
       <label class="field{% if field.errors %} has-error{% endif %}{% if field.name == 'description' or field.name == 'buggy_code' %} field-wide{% endif %}">
         {{ field.label }}
         {{ field }}
         {% if field.help_text %}<small class="field-hint">{{ field.help_text }}</small>{% endif %}
         {% for error in field.errors %}<small class="field-error">{{ error }}</small>{% endfor %}
       </label>
-    {% endif %}
   {% endfor %}
   <datalist id="language-options">
     <option value="python"><option value="javascript"><option value="java"><option value="dart"><option value="c"><option value="cpp">

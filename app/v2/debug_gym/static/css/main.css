@@ -1343,19 +1343,6 @@ pre {
   white-space: pre;
 }
 
-.visibility-choice {
-  border: 0;
-  margin: 0;
-  padding: 0;
-}
-
-.visibility-choice legend {
-  font-size: var(--text-sm);
-  font-weight: var(--weight-semibold);
-  margin-bottom: var(--space-2);
-  padding: 0;
-}
-
 .radio-option {
   align-items: center;
   display: inline-flex;
@@ -1368,13 +1355,6 @@ pre {
 
 .delete-card {
   max-width: var(--content-narrow);
-}
-
-.visibility-choice input[type="radio"] {
-  accent-color: var(--color-accent);
-  min-height: 0;
-  padding: 0;
-  width: auto;
 }
 
 /* Page: student/bug_ai_form */

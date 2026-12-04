@@ -50,7 +50,7 @@ class SubmissionTestCountsTests(TestCase):
 
 def seed(*args):
     out = StringIO()
-    call_command("seed_demo", *args, "--password", "test-pass", stdout=out)
+    call_command("seed_demo", *args, "--password", "test-pass", "--no-verify", stdout=out)
     return out.getvalue()
 
 
@@ -62,7 +62,14 @@ class SeedDemoTests(TestCase):
         self.assertEqual(User.objects.filter(role=User.Role.ADMIN).count(), 1)
         self.assertEqual(User.objects.filter(role=User.Role.PROFESSOR).count(), 2)
         self.assertEqual(User.objects.filter(role=User.Role.STUDENT).count(), 8)
-        self.assertEqual(StudyGroup.objects.count(), 3)
+        self.assertEqual(StudyGroup.objects.count(), 4)
+        self.assertEqual(StudyGroup.objects.filter(is_active=False).count(), 1)
+        self.assertFalse(StudyGroup.objects.filter(course="").exists())
+        self.assertTrue(Assignment.objects.filter(is_withdrawn=True).exists())
+        self.assertTrue(Bug.objects.exclude(hidden_tests={}).exists())
+        self.assertTrue(Bug.objects.filter(copied_from__isnull=False, created_by__role=User.Role.STUDENT).exists())
+        self.assertTrue(Submission.objects.filter(suspicion_status="review").exclude(suspicion_reason="").exists())
+        self.assertIn("Tests were not run", output)
         self.assertTrue(Bug.objects.filter(visibility=Bug.Visibility.PUBLIC).exists())
         self.assertTrue(Bug.objects.filter(created_by__role=User.Role.STUDENT).exists())
         self.assertTrue(Submission.objects.filter(status=Submission.Status.GRADED).exists())
@@ -148,3 +155,25 @@ class ProfessorWorkspaceAddressTests(TestCase):
             config = self.launch_config(env)
         self.assertEqual(config["server"], "https://gym.example.org")
         self.assertEqual(config["site"], f"https://gym.example.org/professor/bugs/{self.bug.pk}/")
+
+
+class StudentBugsPrivateMigrationTests(TestCase):
+    """0016: bugs students shared before sharing was removed become private; professors' stay public."""
+
+    def test_only_student_bugs_become_private(self):
+        from importlib import import_module
+
+        from django.apps import apps
+
+        student = User.objects.create_user("s@school.edu", "S", "x", role=User.Role.STUDENT)
+        prof = User.objects.create_user("p@school.edu", "P", "x", role=User.Role.PROFESSOR)
+        bugs = {
+            who: Bug.objects.create(title=who.name, buggy_code="x", language="python",
+                                    visibility=Bug.Visibility.PUBLIC, created_by=who)
+            for who in (student, prof)
+        }
+        import_module("core.migrations.0016_student_bugs_private").make_student_bugs_private(apps, None)
+        for bug in bugs.values():
+            bug.refresh_from_db()
+        self.assertEqual(bugs[student].visibility, Bug.Visibility.PRIVATE)
+        self.assertEqual(bugs[prof].visibility, Bug.Visibility.PUBLIC)
