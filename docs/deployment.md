@@ -5,6 +5,11 @@ university VM. The VM is reachable only from the university network. Its real
 IPv4 address, credentials and environment values belong in the private Moodle
 submission or on the VM, never in this repository.
 
+For the separate v2 Django application's systemd mail configuration,
+private-file loading and SMTP diagnostics, follow
+[Gmail deployment](admin-workflows.md#gmail-deployment).
+The catalog Compose instructions below do not describe the v2 service.
+
 Use [Setup and run](setup.md) for prerequisites, configuration variables, the
 image build, startup and health checks. This runbook adds only the environment
 mapping and release procedure.
