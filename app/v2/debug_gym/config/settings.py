@@ -3,6 +3,15 @@ import os
 import sys
 from pathlib import Path
 
+from dotenv import load_dotenv
+
+# Explicit opt-in; service environment values retain precedence.
+if os.environ.get("DJANGO_ENV_FILE"):
+    env_file = Path(os.environ["DJANGO_ENV_FILE"]).expanduser()
+    if not env_file.is_file():
+        raise RuntimeError("DJANGO_ENV_FILE must name an existing private environment file.")
+    load_dotenv(env_file, override=False, interpolate=False)
+
 BASE_DIR = Path(__file__).resolve().parent.parent
 # Share the existing browser VS Code launcher with the original application.
 sys.path.insert(0, str(BASE_DIR.parents[2]))
