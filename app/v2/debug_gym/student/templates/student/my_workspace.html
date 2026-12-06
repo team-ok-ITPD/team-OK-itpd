@@ -8,23 +8,23 @@
     <h1>My workspace</h1>
   </div>
   <div class="row">
-    <a class="button ghost" href="{% url 'student:public_bugs' %}">Browse practice bugs</a>
+    <a class="button ghost" href="{% url 'student:public_bugs' %}">Browse the exercise library</a>
     <a class="button primary" href="{% url 'student:bug_create' %}">Create with AI</a>
   </div>
 </header>
-<p class="lede">Your own bugs and your copies of public bugs. Copies are private: only you can see and change them.</p>
+<p class="lede">Your own exercises and your copies of public exercises. Copies are private: only you can see and change them.</p>
 
 <section class="stack workspace-section">
-  <h2 class="card-title">My bugs <span class="text-subtle">({{ written|length }})</span></h2>
+  <h2 class="card-title">My exercises <span class="text-subtle">({{ written|length }})</span></h2>
   {% if written %}
     {% include "student/includes/workspace_bugs.html" with bugs=written %}
   {% else %}
-    <div class="empty"><strong>You have not written a bug yet.</strong><span><a href="{% url 'student:bug_create' %}">Generate one with AI</a> to practise on.</span></div>
+    <div class="empty"><strong>You have not written an exercise yet.</strong><span><a href="{% url 'student:bug_create' %}">Generate one with AI</a> to practise on.</span></div>
   {% endif %}
 </section>
 
 <section class="stack workspace-section">
-  <h2 class="card-title">Copied bugs <span class="text-subtle">({{ copied|length }})</span></h2>
+  <h2 class="card-title">Copied exercises <span class="text-subtle">({{ copied|length }})</span></h2>
   {% if copied %}
     {% include "student/includes/workspace_bugs.html" with bugs=copied %}
   {% else %}

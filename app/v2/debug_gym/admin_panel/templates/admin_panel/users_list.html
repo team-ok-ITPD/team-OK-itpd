@@ -6,7 +6,6 @@
   <div><p class="eyebrow">Administration</p><h1>Teacher accounts</h1></div>
   <a class="button primary" href="{% url 'admin_panel:user-create' %}">Create teacher</a>
 </header>
-{% include "admin_panel/components/navigation.html" %}
 <p class="lede">Only administrators can provision, update or deactivate teacher accounts.</p>
 <form class="row admin-search" method="get"><label class="field search-field"><input aria-label="Search teachers" name="q" value="{{ query }}" placeholder="Name or email"></label><button class="button secondary" type="submit">Search</button>{% if query %}<a class="button ghost" href="{% url 'admin_panel:users' %}">Clear</a>{% endif %}</form>
 {% if teachers %}

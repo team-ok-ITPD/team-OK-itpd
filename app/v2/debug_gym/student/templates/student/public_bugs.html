@@ -1,17 +1,17 @@
 <!-- [Student Dev] Public bug library with live filters; practice is not graded -->
 {% extends "base.html" %}
-{% block title %}Practice bugs · Debug Gym{% endblock %}
+{% block title %}Exercise library · Debug Gym{% endblock %}
 {% load static %}
 {% block head %}<script src="{% static 'student/live-filter.js' %}" defer></script>{% endblock %}
 {% block content %}
 <header class="page-header">
   <div>
     <p class="eyebrow">Student / Practice</p>
-    <h1>Practice bugs</h1>
+    <h1>Exercise library</h1>
   </div>
   <a class="button primary" href="{% url 'student:bug_create' %}">Create with AI</a>
 </header>
-<p class="lede">Public bugs anyone can solve. Practice is not graded, so try as often as you like. Copy a bug to keep your own version in <a href="{% url 'student:my_workspace' %}">My workspace</a>.</p>
+<p class="lede">Public exercises anyone can solve. Practice is not graded, so try as often as you like. Copy an exercise to keep your own version in <a href="{% url 'student:my_workspace' %}">My workspace</a>.</p>
 
 <form class="card filter-bar" method="get" role="search" data-live-filter="#practice-results">
   <label class="field">

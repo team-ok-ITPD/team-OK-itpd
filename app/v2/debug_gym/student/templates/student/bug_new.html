@@ -1,24 +1,24 @@
 <!-- [Student Dev] Create a bug: choose a public bug, or create one with AI -->
 {% extends "base.html" %}
-{% block title %}Create a bug · Debug Gym{% endblock %}
+{% block title %}New exercise · Debug Gym{% endblock %}
 {% block content %}
 <header class="page-header">
   <div>
-    <p class="eyebrow">Student / Create a bug</p>
+    <p class="eyebrow">Student / New exercise</p>
     <h1>How do you want to start?</h1>
   </div>
 </header>
-<p class="lede">Practise on a bug someone already wrote, or describe one and let an AI write it for you. Practice is never graded.</p>
+<p class="lede">Practise on an exercise someone already wrote, or describe one and let an AI write it for you. Practice is never graded.</p>
 
 <div class="bug-choice">
   <a class="card bug-choice-card" href="{% url 'student:public_bugs' %}">
     <span class="bug-choice-icon" aria-hidden="true">
       <svg class="icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
     </span>
-    <h2 class="card-title">Choose from public bugs</h2>
-    <p class="text-muted">Browse bugs shared by professors. Filter by language and difficulty, then open one in VS Code.</p>
+    <h2 class="card-title">Choose from the exercise library</h2>
+    <p class="text-muted">Browse exercises shared by professors. Filter by language and difficulty, then open one in VS Code.</p>
     <span class="text-subtle">{{ public_count }} public bug{{ public_count|pluralize }}</span>
-    <span class="button secondary">Browse public bugs</span>
+    <span class="button secondary">Browse the exercise library</span>
   </a>
 
   <a class="card bug-choice-card" href="{% url 'student:bug_create' %}">

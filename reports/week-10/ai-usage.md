@@ -1,5 +1,31 @@
 # Week 10 AI usage
 
+## 2026-12-06 app layout and styling (branch `ui-sidebar`)
+
+**Tools:** Claude Code (Claude Opus 5.5), on the local branch `ui-sidebar`,
+which the user will merge after the course; product code at the v1.0.0 tag is
+unchanged. The user approved a preview before each part; the agent made no
+commit.
+
+**How it was used:** the agent replaced the separate administrator, professor
+and student menus with one shared sidebar, unified the visible wording on
+"exercise", "Exercise library" and "My workspace" (URLs, models and code names
+are unchanged), and restyled the page content in `main.css` and `tokens.css`:
+cards, stat tiles, tables, badges, form focus, empty states, alerts and a
+short fade-in that respects reduced motion. Both exercise libraries now show
+the same exercise card, styled as a small code window with the language,
+difficulty, owner and the existing actions; the student library moved from a
+table to these cards, and the professor cards keep the "Owner:" text the
+Customer feedback test checks. It also versioned the tokens
+import so browsers reload it after an update, and updated three student tests
+for the new menu labels and the style guide for the new tokens.
+
+**How it was checked:** all 312 Django tests and the 5 professor frontend
+tests passed; pages for all three roles were viewed in a browser on a scratch
+copy with demo data, including the narrow-screen menu; Markdown lint and
+`git diff --check` passed. No usability test or Customer review of the new
+look is claimed.
+
 ## 2026-12-06 handoff preparation
 
 **Tools:** Claude Code (Claude Opus 5.5), working on branch `handoff` at the

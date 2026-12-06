@@ -5,10 +5,10 @@
 {% load static %}
 <script src="{% static 'js/professor-catalog.js' %}" defer></script>
 <header class="page-header">
-  <div><p class="eyebrow">Exercise catalog / {{ bug.get_visibility_display }}</p><h1>{{ bug.title }}</h1></div>
+  <div><p class="eyebrow">Exercise library / {{ bug.get_visibility_display }}</p><h1>{{ bug.title }}</h1></div>
   <div class="row" id="exercise-assignment-actions">
     <button type="button" class="button primary" data-assign-url="{% url 'professor:catalog-assign' bug.pk %}" data-exercise-title="{{ bug.title }}">Assign to a group</button>
-    <a class="button ghost" href="{% url 'professor:bugs' %}">Back to catalog</a>
+    <a class="button ghost" href="{% url 'professor:bugs' %}">Back to library</a>
   </div>
 </header>
 <div class="teaching-columns">

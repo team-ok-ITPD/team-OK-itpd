@@ -95,9 +95,16 @@ headline only). Fonts: `--font-sans`
   `--space-4` 1rem, `--space-5` 1.25rem, `--space-6` 1.5rem, `--space-8` 2rem,
   `--space-10` 2.5rem.
 - Radius: `--radius-sm` (0.5rem) for buttons, inputs and alerts; `--radius`
-  (0.75rem) for cards; `--radius-pill` for badges.
-- Shadows: `--shadow-accent` only under the brand button; `--shadow-overlay`
-  for menus and dialogs.
+  (0.75rem) for inner boxes; `--radius-lg` (1rem) for cards and empty states;
+  `--radius-pill` for badges.
+- Shadows: `--shadow-card` on every card and `--shadow-card-hover` when a
+  clickable card lifts; `--shadow-accent` under the brand button and a hovered
+  primary button; `--shadow-overlay` for menus and dialogs.
+- Focus: `--ring-accent` around a focused input, `--ring-danger` when the
+  field has an error.
+- Motion: `--transition-fast` (120ms) for colour changes, `--transition`
+  (200ms) for shadows and lifts. Page content fades in once; the
+  `prefers-reduced-motion` rule turns the fade, transitions and lifts off.
 - Layout: `--content-max` (76rem) page width, `--content-narrow` (42rem) for
   reading text, `--sidebar-width` (17rem), `--control-height` (2.5rem) for
   buttons and inputs.

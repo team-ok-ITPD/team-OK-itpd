@@ -1,17 +1,24 @@
 <!-- [Professor Dev] Authorized catalog cards refreshed by live filters -->
-<div class="grid-cards">{% for bug in bugs %}
-  <article class="card catalog-card"><h2 class="card-title">{{ bug.title }}</h2><p>{{ bug.description|urlize|linebreaksbr }}</p>
-    <p class="text-muted">Owner: {{ bug.created_by.name }}{% if bug.created_by_id == request.user.pk %} · Your exercise{% endif %}</p>
-    <div class="row"><span class="badge">{{ bug.language }}</span><span class="badge">{{ bug.get_visibility_display }}</span></div>
-    <footer class="catalog-card-actions">
-    <a class="button secondary" href="{% url 'professor:bug' bug.pk %}">{% if bug.created_by_id == request.user.pk %}Open exercise{% else %}View details{% endif %}</a>
-    {% if bug.created_by_id == request.user.pk %}
-    {% if bug.visibility == "private" %}
-    <form method="post" action="{% url 'professor:publish' bug.pk %}">{% csrf_token %}<button class="button secondary">Publish exercise</button></form>
-    {% else %}
-    <form method="post" action="{% url 'professor:unpublish' bug.pk %}">{% csrf_token %}<button class="button secondary">Unpublish</button></form>
-    {% endif %}
-    {% endif %}
+<div class="grid-cards exercise-grid">{% for bug in bugs %}
+  <article class="card exercise-card is-{{ bug.difficulty|default:'none' }}">
+    {% include "components/exercise_card_bar.html" %}
+    <div class="exercise-card-body">
+      <h2 class="card-title"><a class="exercise-card-link" href="{% url 'professor:bug' bug.pk %}">{{ bug.title }}</a></h2>
+      <p class="exercise-card-desc">{{ bug.description|urlize|linebreaksbr }}</p>
+      <p class="exercise-card-meta">
+        <span class="exercise-card-owner"><span class="exercise-card-avatar" aria-hidden="true">{{ bug.created_by.name|first|upper }}</span>Owner: {{ bug.created_by.name }}{% if bug.created_by_id == request.user.pk %} (you){% endif %}</span>
+        <span class="exercise-card-visibility">{% if bug.visibility == "private" %}<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>{% else %}<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>{% endif %}{{ bug.get_visibility_display }}</span>
+      </p>
+    </div>
+    <footer class="exercise-card-actions">
+      <a class="button small primary" href="{% url 'professor:bug' bug.pk %}">{% if bug.created_by_id == request.user.pk %}Open exercise{% else %}View details{% endif %}</a>
+      {% if bug.created_by_id == request.user.pk %}
+      {% if bug.visibility == "private" %}
+      <form method="post" action="{% url 'professor:publish' bug.pk %}">{% csrf_token %}<button class="button small ghost">Publish exercise</button></form>
+      {% else %}
+      <form method="post" action="{% url 'professor:unpublish' bug.pk %}">{% csrf_token %}<button class="button small ghost">Unpublish</button></form>
+      {% endif %}
+      {% endif %}
     </footer>
   </article>
 {% empty %}<div class="empty"><strong>No exercises found.</strong><span>Public exercises and your private exercises appear here.</span></div>{% endfor %}</div>
