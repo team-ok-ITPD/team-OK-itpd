@@ -1,0 +1,6 @@
+<!-- [Shared] Code-window bar on an exercise card: language and difficulty. Needs `bug`. -->
+<header class="exercise-card-bar">
+  <span class="exercise-card-dots" aria-hidden="true"><span class="window-dot"></span><span class="window-dot"></span><span class="window-dot"></span></span>
+  <span class="exercise-card-lang">{{ bug.language }}</span>
+  {% if bug.difficulty %}<span class="badge small exercise-level is-{{ bug.difficulty }}">{{ bug.get_difficulty_display }}</span>{% endif %}
+</header>
