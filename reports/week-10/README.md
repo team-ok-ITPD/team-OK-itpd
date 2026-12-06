@@ -55,14 +55,14 @@ are missing.
 | Sprint plan | [docs/project-plan.md#sprint-10](../../docs/project-plan.md#sprint-10) |
 | UAT re-run | [docs/user-acceptance-tests.md](../../docs/user-acceptance-tests.md); no separate run, see [Deviations](#deviations) |
 | REL-10 | [docs/project-plan.md#rel-10](../../docs/project-plan.md#rel-10), [v1.0.0 release](https://github.com/team-ok-ITPD/team-OK-itpd/releases/tag/v1.0.0), [tagged source](https://github.com/team-ok-ITPD/team-OK-itpd/tree/v1.0.0), [released changelog section](../../CHANGELOG.md#100---2026-12-06) |
-| Project reflection | To be added by the team as `reports/week-10/reflection.md` |
+| Project reflection | [reports/week-10/reflection.md](reflection.md) |
 | User-facing README | [README.md](../../README.md) |
 | Final repository state | [Closed sprint milestones](https://github.com/team-ok-ITPD/team-OK-itpd/milestones?state=closed), [open issues](https://github.com/team-ok-ITPD/team-OK-itpd/issues?q=is%3Aissue+is%3Aopen), [open pull requests](https://github.com/team-ok-ITPD/team-OK-itpd/pulls?q=is%3Apr+is%3Aopen) |
 | Repository evidence | [Merged pull requests](https://github.com/team-ok-ITPD/team-OK-itpd/pulls?q=is%3Apr+is%3Amerged), [workflow runs on main](https://github.com/team-ok-ITPD/team-OK-itpd/actions?query=branch%3Amain) |
 | Meeting script | None. The demo day was the handoff; no separate handoff meeting was scripted. |
 | Meeting report | None. See [Deviations](#deviations). |
 | Meeting transcript | None. No separate handoff meeting took place. |
-| Sprint retrospective | To be added by the team as `reports/week-10/sprint-retrospective.md` |
+| Sprint retrospective | [reports/week-10/sprint-retrospective.md](sprint-retrospective.md) |
 | AI usage | [reports/week-10/ai-usage.md](ai-usage.md) |
 
 Supporting Week 10 evidence: [local v2 functional checks](functional-testing.md),
@@ -93,6 +93,20 @@ the [technical rehearsal](technical-rehearsal.md) and the
   recorded in this repository.
 - **Threshold verdicts:** TOS-01 and TOS-02 passed their deadlines without the
   required evidence and still have no team verdict.
+- **Product change after the release:** the shared sidebar layout, page
+  styling and exercise cards
+  ([#243](https://github.com/team-ok-ITPD/team-OK-itpd/pull/243)) were merged
+  into main on 6 December, after v1.0.0. They are not part of the handoff
+  build, which stays the v1.0.0 tag.
+- **Dependency updates after the release:** Dependabot raised Django to 6.1
+  and cryptography to 51.0.0 on main after v1.0.0
+  ([#242](https://github.com/team-ok-ITPD/team-OK-itpd/pull/242),
+  [#239](https://github.com/team-ok-ITPD/team-OK-itpd/pull/239), then again
+  [#245](https://github.com/team-ok-ITPD/team-OK-itpd/pull/245) and
+  [#246](https://github.com/team-ok-ITPD/team-OK-itpd/pull/246)). The Django
+  update failed the product tests. [#244](https://github.com/team-ok-ITPD/team-OK-itpd/pull/244)
+  and [#247](https://github.com/team-ok-ITPD/team-OK-itpd/pull/247) put back
+  the v1.0.0 versions and stop Dependabot proposing them again.
 
 ## Privacy
 
