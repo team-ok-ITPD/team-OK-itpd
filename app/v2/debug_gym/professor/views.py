@@ -18,7 +18,7 @@ from core.models import AgentCredential, Assignment, Bug, StudyGroup, Submission
 from core.permissions import RoleRequiredMixin, professor_required
 from core.agents import AgentError, ask_agent, save_key
 from core.runtime import RuntimeError
-from app.adel_b.bugs.verification import VerificationBusy
+from core.verification import VerificationBusy
 
 from .forms import (
     AssignmentForm, CatalogAssignmentForm, DeadlineForm, ExerciseDetailsForm, ExerciseForm,

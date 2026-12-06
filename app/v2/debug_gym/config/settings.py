@@ -1,6 +1,5 @@
 # [Backend Dev] Project settings: installed apps, database, templates, static files, auth
 import os
-import sys
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -13,8 +12,6 @@ if os.environ.get("DJANGO_ENV_FILE"):
     load_dotenv(env_file, override=False, interpolate=False)
 
 BASE_DIR = Path(__file__).resolve().parent.parent
-# Share the existing browser VS Code launcher with the original application.
-sys.path.insert(0, str(BASE_DIR.parents[2]))
 
 # --- Security -------------------------------------------------------------
 # Set DJANGO_SECRET_KEY / DJANGO_DEBUG / DJANGO_ALLOWED_HOSTS in the environment
@@ -126,8 +123,8 @@ STATIC_ROOT = BASE_DIR / "staticfiles"
 # --- VS Code (code-server) --------------------------------------------------
 # One folder tree for all VS Code workspaces; DEBUG_GYM_WORKSPACES_DIR overrides it.
 WORKSPACES_DIR = Path(os.environ.get("DEBUG_GYM_WORKSPACES_DIR", BASE_DIR / "workspaces")).resolve()
-# Image for professor authoring and server-side test verification (root Dockerfile).
-DEBUG_GYM_IDE_IMAGE = os.environ.get("DEBUG_GYM_IDE_IMAGE", "debug-gym-ide")
+# Image for professor authoring and server-side test verification (app/v2/ide/Dockerfile).
+DEBUG_GYM_IDE_IMAGE = os.environ.get("DEBUG_GYM_IDE_IMAGE", "debug-gym-v2-ide")
 # Image students solve bugs in (app/v2/ide/Dockerfile).
 DEBUG_GYM_STUDENT_IDE_IMAGE = os.environ.get("DEBUG_GYM_STUDENT_IDE_IMAGE", "debug-gym-v2-ide")
 # How VS Code containers reach this Django server. In development the request's own
