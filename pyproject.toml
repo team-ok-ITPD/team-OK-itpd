@@ -1,3 +1,0 @@
-[tool.pytest.ini_options]
-testpaths = ["product_tests"]
-addopts = "--strict-markers"
