@@ -1,96 +1,110 @@
 # Features
 
-This page introduces Debug GYM's implemented capabilities in the order a
-learner meets them. Project-specific words use the definitions in the
-[glossary](glossary.md).
+This page introduces Debug GYM's implemented capabilities, grouped by the role
+that uses them. Project-specific words use the definitions in the
+[glossary](glossary.md). The [teaching workflow](teaching-workflow.md) records
+the professor flow in more detail, and [setup](setup.md) shows how to try every
+feature with demo data.
 
-For the v2 professor implementation and its pending integrations, see the
-[teaching workflow](teaching-workflow.md).
+## Manage Accounts And Groups
 
-## Find A Prepared Exercise
+An administrator creates teacher, student and administrator accounts, imports
+students from a CSV file and maintains each [teaching group](glossary.md#teaching-group):
+its name, course text, one teacher and its student members. Invitation and
+access-link emails are optional.
 
-A learner can search for a prepared [exercise](glossary.md#exercise) and open
-one that matches the kind of Python bug they want to practise. My, Public,
-Group and All views remain limited to exercises the signed-in learner may open.
+- **Access model:** [Roles and access](roles-and-access.md#groups-and-assignments)
+- **Guide:** [Administrator workflows](admin-workflows.md)
+- **Decisions:** [DEC-017](decisions.md#dec-017), [DEC-019](decisions.md#dec-019), [DEC-033](decisions.md#dec-033), [DEC-044](decisions.md#dec-044)
 
-- **Stories:** [US-01](https://github.com/team-ok-ITPD/team-OK-itpd/issues/28), [US-08](https://github.com/team-ok-ITPD/team-OK-itpd/issues/110)
-- **Behavior:** [FR-001](functional-requirements/fr/FR-001.md)
-- **Decisions:** [ADR-001](architecture/adr/ADR-001.md)
+## Build An Exercise Catalog
 
-Teachers can keep their exercises private, publish them to signed-in users or
-share them with members of assigned teaching groups. A copied link does not
-grant access.
+A professor keeps private [exercises](glossary.md#exercise), publishes them to
+the shared library or unpublishes them. Another author's public exercise is
+copied into a private, owned exercise before it is assigned. A copied link
+does not grant access to an exercise.
 
 - **Story:** [US-09](https://github.com/team-ok-ITPD/team-OK-itpd/issues/111)
+- **Behavior:** [FR-009](functional-requirements/fr/FR-009.md)
 - **Access model:** [Roles and access](roles-and-access.md#exercise-audience)
-- **Decisions:** [DEC-017](decisions.md#dec-017), [DEC-019](decisions.md#dec-019), [DEC-020](decisions.md#dec-020)
+- **Decisions:** [DEC-017](decisions.md#dec-017), [DEC-020](decisions.md#dec-020)
 
-## Open A Ready Workspace
+## Create An Exercise
 
-A learner can open a prepared [workspace](glossary.md#workspace) in
-browser-based VS Code without installing the exercise's Python tooling.
+A professor creates an exercise in one of three ways: by uploading a project
+ZIP with a separate ZIP of hidden tests, by authoring the project in browser
+VS Code and saving it, or by generating it with an AI provider from a short
+topic. Visible sample tests reach students; hidden tests run only on the
+server. A generated exercise is saved only when its tests run in Docker and at
+least one hidden test fails on the buggy code.
 
-- **Stories:** [US-02](https://github.com/team-ok-ITPD/team-OK-itpd/issues/29), [US-05](https://github.com/team-ok-ITPD/team-OK-itpd/issues/32)
-- **Behavior:** [FR-002](functional-requirements/fr/FR-002.md), [FR-005](functional-requirements/fr/FR-005.md)
-- **Decisions:** [ADR-001](architecture/adr/ADR-001.md), [ADR-003](architecture/adr/ADR-003.md)
-
-## Reproduce The Bug
-
-A learner can run an [exercise](glossary.md#exercise) repeatedly and observe
-the intended failure before investigating it with VS Code's debugging tools.
-
-- **Stories:** [US-03](https://github.com/team-ok-ITPD/team-OK-itpd/issues/30), [US-05](https://github.com/team-ok-ITPD/team-OK-itpd/issues/32)
-- **Behavior:** [FR-003](functional-requirements/fr/FR-003.md), [FR-005](functional-requirements/fr/FR-005.md)
-- **Decisions:** [ADR-001](architecture/adr/ADR-001.md), [ADR-002](architecture/adr/ADR-002.md)
-
-## Verify And Submit A Fix
-
-A learner can run [verification](glossary.md#verification), inspect the complete
-test result and submit the current solution from VS Code.
-
-- **Stories:** [US-04](https://github.com/team-ok-ITPD/team-OK-itpd/issues/31), [US-05](https://github.com/team-ok-ITPD/team-OK-itpd/issues/32)
-- **Behavior:** [FR-004](functional-requirements/fr/FR-004.md), [FR-005](functional-requirements/fr/FR-005.md)
-- **Decisions:** [ADR-001](architecture/adr/ADR-001.md), [ADR-002](architecture/adr/ADR-002.md)
+- **Quality requirement:** [QR-01](quality-requirements/qr/QR-01.md)
+- **Guide:** [Teaching workflow](teaching-workflow.md)
+- **Decisions:** [DEC-052](decisions.md#dec-052)
 
 ## Assign Exercises To Groups
 
-An administrator maintains each named teaching group's student membership. A
-teacher can assign their own exercise to one of their groups, set an independent
-deadline for that group/exercise pair and inspect each member's progress.
+A professor assigns an exercise to one of their groups with an optional
+deadline for that group, changes the deadline, unassigns it, or closes it
+early. Closing is final and opens the results.
 
 - **Story:** [US-09](https://github.com/team-ok-ITPD/team-OK-itpd/issues/111)
+- **Behavior:** [FR-010](functional-requirements/fr/FR-010.md)
 - **Access model:** [Roles and access](roles-and-access.md#groups-and-assignments)
-- **Decisions:** [DEC-033](decisions.md#dec-033), [DEC-035](decisions.md#dec-035)
+- **Decisions:** [DEC-033](decisions.md#dec-033), [DEC-035](decisions.md#dec-035), [DEC-040](decisions.md#dec-040), [DEC-045](decisions.md#dec-045), [DEC-046](decisions.md#dec-046), [DEC-047](decisions.md#dec-047)
 
-## Sign In And Teach
+## Solve An Exercise In VS Code
 
-Learners and professors sign in with a role. Professors set an exercise's
-audience and assign it to their groups with a deadline per group.
+A student opens an assigned exercise in browser-based VS Code, a
+[workspace](glossary.md#workspace) with Python, pytest and the debugger ready,
+and uses **Test** to run the sample tests while reproducing and fixing the bug.
+A student can instead pull the exercise into desktop VS Code with a one-time
+code.
 
-- **Behavior:** [FR-008](functional-requirements/fr/FR-008.md), [FR-009](functional-requirements/fr/FR-009.md), [FR-010](functional-requirements/fr/FR-010.md)
-- **Decisions:** [DEC-017](decisions.md#dec-017), [DEC-020](decisions.md#dec-020), [DEC-033](decisions.md#dec-033), [DEC-035](decisions.md#dec-035)
+- **Stories:** [US-02](https://github.com/team-ok-ITPD/team-OK-itpd/issues/29), [US-03](https://github.com/team-ok-ITPD/team-OK-itpd/issues/30), [US-05](https://github.com/team-ok-ITPD/team-OK-itpd/issues/32)
+- **Behavior:** [FR-005](functional-requirements/fr/FR-005.md)
+- **Decisions:** [ADR-001](architecture/adr/ADR-001.md), [ADR-003](architecture/adr/ADR-003.md)
 
-## Trusted Submission From VS Code
+## Submit A Trusted Fix
 
-A connected VS Code folder submits the learner's solution, and the server
-verifies it in a fresh container before recording the result.
+**Submit** sends the student's code from VS Code without signing in again. The
+server [verifies](glossary.md#verification) it with the sample and hidden tests
+in a fresh, locked-down container and records only that result. A student may
+resubmit until the deadline, and failing attempts are kept.
 
+- **Story:** [US-04](https://github.com/team-ok-ITPD/team-OK-itpd/issues/31)
 - **Behavior:** [FR-011](functional-requirements/fr/FR-011.md), [FR-012](functional-requirements/fr/FR-012.md)
-- **Decisions:** [ADR-004](architecture/adr/ADR-004.md), [DEC-037](decisions.md#dec-037)
+- **Quality requirement:** [QR-02](quality-requirements/qr/QR-02.md)
+- **Decisions:** [ADR-004](architecture/adr/ADR-004.md), [DEC-037](decisions.md#dec-037), [DEC-048](decisions.md#dec-048)
 
-## See How The Product Is Used
+## Review Results
 
-The product records one [event](glossary.md#analytics) for each core-task step: searching for an exercise, opening it, opening its workspace and a server-verified submission. Each event carries a random learner identifier and no personal data, and nothing is collected unless an [analytics backend](glossary.md#analytics) is configured. A failed send never affects the learner's request.
+After the deadline or closure, a professor sees each student's tests passed and
+exports the results as CSV. An optional AI review, run once by a background
+worker, flags suspicious submissions as advice only. Grades and feedback are
+currently entered in the Django admin, and students see them on their pages.
 
-- **Behavior:** [FR-014](functional-requirements/fr/FR-014.md)
-- **Decisions:** [ADR-006](architecture/adr/ADR-006.md)
-- **Plan:** [Analytics](analytics.md)
+- **Decisions:** [DEC-042](decisions.md#dec-042), [DEC-043](decisions.md#dec-043), [DEC-047](decisions.md#dec-047)
 
-## Diagnose A Quality Problem From The Operating Signals
+## Practise Freely
 
-An operator who is told a catalog search failed can find that request by its identifier and read the latency of failing searches, using the [signals](glossary.md#observability) the product emits to an [observability backend](glossary.md#observability). The metrics endpoint answers only a request that carries the environment's token.
+A student practises on public bugs that are never graded, keeps copies in
+**My workspace** and writes private bugs of their own, which cannot be
+published.
 
-- **Behavior:** [FR-013](functional-requirements/fr/FR-013.md)
-- **Decisions:** [ADR-005](architecture/adr/ADR-005.md)
-- **Quality requirement:** [QR-06](quality-requirements/qr/QR-06.md)
-- **Plan:** [Observability](observability.md)
+- **Decisions:** [DEC-020](decisions.md#dec-020), [DEC-050](decisions.md#dec-050)
+
+## No Longer In The Product
+
+The legacy prepared-exercise catalog was removed before the handoff. With it
+went three capabilities that the current product does not provide:
+
+- plain-language search for a prepared exercise
+  ([FR-001](functional-requirements/fr/FR-001.md));
+- analytics events for each core-task step
+  ([FR-014](functional-requirements/fr/FR-014.md), [analytics plan](analytics.md));
+- the catalog search's operating signal
+  ([FR-013](functional-requirements/fr/FR-013.md), [observability plan](observability.md)).
+
+Their requirement records remain unchanged; whether to retire or reimplement
+them is a team and Customer decision.

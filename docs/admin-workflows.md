@@ -167,9 +167,8 @@ tests against Django's in-memory email backend.
 
 ### Gmail Deployment
 
-Use the v2 template `app/v2/debug_gym/.env.example`, not the root catalog
-template. Copy it outside the checkout, restrict its directory to mode `700`
-and its file to `600`. Privately fill in the reachable application origin
+Use the mail template `app/v2/debug_gym/.env.example`. Copy it outside the
+checkout, restrict its directory to mode `700` and its file to `600`. Privately fill in the reachable application origin
 (including its port), sending Gmail account, sender address and Google
 **App Password**. Enable Google two-step verification first; account policy
 may restrict App Password availability. Never use the ordinary Google

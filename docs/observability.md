@@ -120,3 +120,9 @@ headers, request bodies or submitted code. The planned OpenObserve instance on
 the university VM stores each environment's data in its own organization.
 Collection is disabled by leaving `DEBUG_GYM_METRICS_TOKEN` unset and not
 running the environment's collectors.
+
+Note, 2026-12-06: the legacy prepared-exercise catalog was removed before the
+handoff, together with the signals this page describes. The current product
+emits no request metric or structured request log and reads no
+`DEBUG_GYM_METRICS_TOKEN`. The page is kept as written for the team and
+Customer to retire or reuse.

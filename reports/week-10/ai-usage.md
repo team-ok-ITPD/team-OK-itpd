@@ -1,5 +1,36 @@
 # Week 10 AI usage
 
+## 2026-12-06 handoff preparation
+
+**Tools:** Claude Code (Claude Opus 5.5), working on branch `handoff` at the
+user's request. The user planned and approved each step and commits the
+changes after their own review; the agent made no commit.
+
+**How it was used:** the agent moved the code v2 still imported from
+`app/adel_b` into v2, removed the legacy catalog and `app/adel_b`, rewrote the
+product CI for v2 with a real Docker check, fixed `run.py --demo`, rewrote the
+README with new screenshots, brought the QR-02 containment script into the
+branch and adapted it to v2, and updated the setup, deployment, features,
+architecture, configuration, AGENTS.md and changelog text. Requirement records
+for removed capabilities received dated notes only; their wording and status
+are unchanged.
+
+**How it was checked:** the v2 Django and Node tests passed locally; the
+opt-in Docker runtime test passed against the rebuilt `debug-gym-v2-ide`
+image; a browser run covered professor and student flows with demo data; the
+quick start was repeated from a fresh clone; and a QR-02 re-run matched the
+recorded evidence. Markdown lint, the strict MkDocs build and
+`git diff --check` were run on the final documentation.
+
+**What worked:** small approved steps with a check after each one. Running
+the quick start from a fresh clone exposed that `run.py` misread Django 5.2's
+shell output, which was then fixed.
+
+**What did not / not verified:** the new GitHub Actions workflow has not run
+yet, nothing was deployed to the university VM, and no Customer acceptance,
+handoff result or threshold verdict is claimed. Missing Assignment 10 items
+were reported to the team rather than written by the agent.
+
 ## 2026-12-04–05 deployed Gmail configuration and handoff preparation
 
 At the user's request, OpenCode inspected the VM's existing systemd service

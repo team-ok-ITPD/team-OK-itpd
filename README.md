@@ -133,7 +133,7 @@ You need:
 
 Press `Ctrl+C` in the terminal to stop. Other launcher options: `--port 8001`,
 `--no-browser` and `--test` (runs the test suite). The
-[v2 setup guide](app/v2/debug_gym/docs/setup.md) covers more detail.
+[setup guide](docs/setup.md) covers more detail.
 
 ## Demo data
 
@@ -278,7 +278,7 @@ Weekly reports:
 [7](reports/week-07/README.md) ·
 [8](reports/week-08/README.md) ·
 [9](reports/week-09/README.md) ·
-[10](reports/week-10/ai-usage.md)
+[10](reports/week-10/README.md)
 
 ## Known limits
 

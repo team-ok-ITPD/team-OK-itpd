@@ -2,6 +2,10 @@
 
 **Reviewed:** 2026-11-21
 
+**Updated:** 2026-12-06: CFG-02, CFG-04, CFG-05 and CFG-06 describe the
+handoff layout after the legacy catalog and first Django application were
+removed. This update is not a new configuration review.
+
 This is the maintained inventory of the configuration that builds, checks,
 delivers and explains Debug GYM. Each connection records the edge and the
 concrete consequence of breaking it.
@@ -44,12 +48,14 @@ workflow syntax.
   local check can hide a failed container or a broken public report link.
 - **Owner:** Team CI owner.
 - **Where:** `.github/workflows/product.yml`, `markdown.yml`, `lychee.yml`,
-  `pages.yml` and `actionlint.yml`. The product workflow runs the root tests and
-  the catalog application's tests; the v2 Django tests under `app/v2/debug_gym`
-  are run by hand and no workflow runs them.
+  `pages.yml` and `actionlint.yml`. The product workflow's `test` job runs the
+  Django system check, a missing-migration check, the Django tests and the
+  professor catalog page and VS Code extension tests; its `container` job builds
+  `app/v2/ide`, starts VS Code, runs the real Docker checks in
+  `core/test_runtime_docker.py` and starts the website on an empty database.
 - **Connections:**
-  - `reads` [CFG-05](#cfg-05): product checks build the dependency and
-    container configuration; a changed lockfile or image without CI coverage
+  - `reads` [CFG-05](#cfg-05): product checks install the v2 requirements and
+    build the VS Code image; a changed requirement or image without CI coverage
     can break the delivered application.
   - `enforces` [CFG-01](#cfg-01): required checks must keep their reported
     names, or `main` can wait for a check that no workflow produces.
@@ -90,15 +96,17 @@ The deployment runbook and public configuration shape.
   deployment without committing secret values. Without it, configuration is
   recovered from a previous operator's shell or a private VM.
 - **Owner:** Team deployment owner.
-- **Where:** `docs/deployment.md`, `docs/setup.md`, `.env.example` and the
-  private environment settings described in the Moodle wrapper.
+- **Where:** `docs/deployment.md`, `docs/setup.md`, `.env.example`,
+  `app/v2/debug_gym/.env.example` and the private environment settings
+  described in the Moodle wrapper.
   The v2 account-mail environment shape and delivery-disabled default are in
   [Administrator workflows](admin-workflows.md#optional-account-email).
   Its Gmail deployment section documents the v2 `.env.example`, private
   systemd mail file, optional `DJANGO_ENV_FILE` loader and
   `manage.py check_account_email` authentication check.
-  The shared v2 IDE image and workspace-root settings are documented in
-  `app/v2/debug_gym/docs/setup.md`; both launchers honor the configured root.
+  The IDE image and workspace-root settings are documented in
+  [Setup and run](setup.md#configuration); both launchers honor the configured
+  root.
   Professor AI endpoint/model overrides and `DEBUG_GYM_GENERATION_RULES_FILE`
   are documented in [Teaching workflow](teaching-workflow.md#agent-configuration).
   Shared AI key/provider settings must reach both the Django web process and
@@ -106,8 +114,8 @@ The deployment runbook and public configuration shape.
   The generation rules MD is versioned; actual API keys remain encrypted in
   local storage or private environment settings.
 - **Connections:**
-  - `reads` [CFG-05](#cfg-05): the runbook deploys the Compose services and
-    dependency versions; a service-name or variable mismatch makes deployment
+  - `reads` [CFG-05](#cfg-05): the runbook installs the v2 requirements and
+    builds the VS Code image; a variable or image-tag mismatch makes deployment
     fail or drift.
   - `cites` [CFG-06](#cfg-06): agents and contributors must not put private
     values in the repository; a missing rule risks a credential leak.
@@ -126,13 +134,11 @@ The container build, Python dependency locks and dependency-update settings.
   Python packages, images and GitHub Actions. Without it, a clean checkout can
   fetch a different dependency set from the one CI exercised.
 - **Owner:** Team dependency owner.
-- **Where:** `Dockerfile`, `compose.yaml`, `requirements.lock`,
-  `requirements.txt`, `app/adel_b/requirements.txt`,
-  `app/v2/debug_gym/requirements.txt` and `.github/dependabot.yml`. The root
-  `requirements.txt` pins a different `pytest` version from the one in
-  `requirements.lock`, the container and the workflow install only the lock, the
-  v2 requirements use version ranges that no workflow installs, and Dependabot
-  watches only the repository root.
+- **Where:** `app/v2/debug_gym/requirements.txt`, `app/v2/ide/Dockerfile`,
+  `requirements-docs.txt` and `.github/dependabot.yml`. The v2 requirements
+  use version ranges, which the product workflow installs; the IDE image pins
+  its code-server base image and installs a `pytest` range. Dependabot watches
+  the GitHub Actions, `app/v2/debug_gym` for pip and `app/v2/ide` for Docker.
 - **Connections:**
   - `produces` [CFG-02](#cfg-02): product and container checks build these
     inputs; an unpinned or incompatible update can fail the pipeline.
@@ -157,7 +163,8 @@ The root `AGENTS.md` and the v2-specific `app/v2/debug_gym/AGENTS.md`.
   treat planned evidence as completed.
 - **Owner:** All team members.
 - **Where:** `AGENTS.md`, `app/v2/debug_gym/AGENTS.md` and the `app/v2/debug_gym/CLAUDE.md`
-  that imports it. The root `AGENTS.md` does not yet describe `app/v2/` or its checks.
+  that imports it. The root `AGENTS.md` describes the `app/v2/` layout and the
+  checks the product workflow runs.
 - **Connections:**
   - `cites` [CFG-08](#cfg-08): the root instructions route an agent to the
     course skill; a missing route leaves course requirements undiscovered.

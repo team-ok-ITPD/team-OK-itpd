@@ -36,9 +36,10 @@ the removed field's definition so existing databases can be upgraded.
 
 ## Local Setup
 
-Install `app/v2/debug_gym/requirements.txt`, run the v2 migrations and build the
-repository's Dockerfile with tag `debug-gym-ide`. Run the v2 Django server on
-`127.0.0.1:8002`.
+Follow [Setup and run](setup.md): build `app/v2/ide` with tag
+`debug-gym-v2-ide`, then start the site with `run.py` or install
+`app/v2/debug_gym/requirements.txt`, run the migrations and run the Django
+server.
 
 Run this separate worker from `app/v2/debug_gym` alongside the web server.
 
@@ -67,7 +68,7 @@ logins to the ignored `app/v2/debug_gym/DEMO_ACCOUNTS.md`.
 | `DEBUG_GYM_AGENT_URL` | Server-controlled Chat Completions endpoint, defaulting to OpenAI. |
 | `DEBUG_GYM_AGENT_MODEL` | Provider model name, defaulting to `gpt-4.1-mini`. |
 | `DEBUG_GYM_GENERATION_RULES_FILE` | Generation rules MD; defaults to `app/v2/debug_gym/professor/generation-rules.md`. Missing/empty/oversized rules fail before any provider request. |
-| `DEBUG_GYM_IDE_IMAGE` | Common workspace and test image, defaulting to `debug-gym-ide`. |
+| `DEBUG_GYM_IDE_IMAGE` | Professor workspace and server-side test image, defaulting to `debug-gym-v2-ide`. |
 | `DEBUG_GYM_STUDENT_IDE_IMAGE` | Student code-server image, defaulting to `debug-gym-v2-ide`. Rebuild it after extension changes. |
 | `DEBUG_GYM_SITE_URL` | Browser-facing platform URL. |
 | `DEBUG_GYM_IDE_SERVER_URL` | Platform address reachable from the VS Code container. |
