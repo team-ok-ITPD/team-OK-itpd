@@ -1,5 +1,32 @@
 # Week 10 AI usage
 
+## 2026-12-04–05 deployed Gmail configuration and handoff preparation
+
+At the user's request, OpenCode inspected the VM's existing systemd service
+and installed an owner-supplied App Password in a restricted private mail file
+outside Git. An additional systemd EnvironmentFile setting connected it to
+the existing service without replacing the base environment file, application
+checkout or database. The service restarted and returned an HTTP 302 login
+redirect. STARTTLS and SMTP authentication succeeded directly and through
+Django using the running service's environment; those checks sent no email.
+The user subsequently confirmed inbox receipt of a real access-link message.
+Password-link completion and subsequent sign-in remain unverified; this is
+not a Customer UAT or handoff acceptance verdict.
+
+OpenCode prepared a sanitized template, optional explicit private-file loading,
+redacted SMTP diagnostics, regression tests and operator guidance under
+[task #233](https://github.com/team-ok-ITPD/team-OK-itpd/issues/233).
+The PR uses a separate worktree based on current main, preserving earlier
+uncommitted local work. No secret, recipient identity, private VM address or
+usable access token is included. Week 10 records this final-handoff work
+as requested by the user; no earlier verification or approval is inferred.
+
+On the PR checkout, 64 targeted Django tests and 11 root pytest tests passed.
+Markdown lint passed for all 141 Markdown files, the strict MkDocs build
+passed and `git diff --check` reported no whitespace errors. Mocked SMTP
+tests do not establish delivery; the separate receipt claim above comes
+from the user's confirmation.
+
 ## 2026-12-04 shared platform AI configuration
 
 At the user's request, Codex configured the authorized shared OpenRouter key

@@ -94,6 +94,9 @@ The deployment runbook and public configuration shape.
   private environment settings described in the Moodle wrapper.
   The v2 account-mail environment shape and delivery-disabled default are in
   [Administrator workflows](admin-workflows.md#optional-account-email).
+  Its Gmail deployment section documents the v2 `.env.example`, private
+  systemd mail file, optional `DJANGO_ENV_FILE` loader and
+  `manage.py check_account_email` authentication check.
   The shared v2 IDE image and workspace-root settings are documented in
   `app/v2/debug_gym/docs/setup.md`; both launchers honor the configured root.
   Professor AI endpoint/model overrides and `DEBUG_GYM_GENERATION_RULES_FILE`

@@ -8,6 +8,8 @@ the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- Gmail deployment template, optional explicit private environment-file loading
+  and a credential-redacted SMTP authentication check that sends no email.
 - Shared AI keys support an explicit provider, including OpenRouter. Personal
   credentials keep precedence; deployment guidance covers the web and worker.
 
