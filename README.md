@@ -10,7 +10,6 @@ server checks every fix with tests that students cannot change.
 
 Built by Team 02 for the ITPD course at Innopolis University.
 
-![A student's fix passes the server check in browser VS Code](docs/images/student-vscode.png)
 
 ## Contents
 
