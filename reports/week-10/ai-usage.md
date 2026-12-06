@@ -26,6 +26,12 @@ copy with demo data, including the narrow-screen menu; Markdown lint and
 `git diff --check` passed. No usability test or Customer review of the new
 look is claimed.
 
+On the same day Claude Code drafted the Week 10 deviation lines, the
+[sprint retrospective](sprint-retrospective.md) and the
+[project reflection](reflection.md) from the project record and the team's
+account of the Customer's acceptance; @adelazzi reviewed and approved them. No
+Customer decision or threshold verdict was written.
+
 ## 2026-12-06 handoff preparation
 
 **Tools:** Claude Code (Claude Opus 5.5), working on branch `handoff` at the

@@ -1,39 +1,53 @@
 # Project reflection
 
-> **TEAM: fill every TODO, then delete this note before committing.** The
-> structure follows the course's Project Reflection rules. Each lesson must be
-> the team's own experience. Keep interpersonal conflicts and individual
-> ratings out; those go in Submission 11.
+Written by [@adelazzi](https://github.com/adelazzi) from the project record
+with AI assistance.
 
 ## Lessons learned
 
-TODO (team): a short summary of what the team learned about how it ran the
-project.
+The product reached the Customer's acceptance, but the steps around it came in
+the wrong order: the release followed the demo instead of preceding it, and
+`main` was not protected against failing changes. Checking the product the way
+a new user meets it, from a clean checkout, found problems that green tests
+missed.
 
 ## Lesson 1
 
-**What happened:** TODO (team): a concrete experience, such as a practice
-that worked, a difficulty or a surprise, with a link to evidence such as a
-meeting report, retrospective or the [risk register](../../docs/risks.md).
+**What happened:** the Customer accepted the product at the 4 December demo
+day, but [REL-10](../../docs/project-plan.md#rel-10) was cut on 6 December, so
+the build the Customer saw is not identified by a release tag (see the
+[Week 10 deviations](README.md#deviations)).
 
-**Lesson:** TODO (team): what the team learned that applies to another
-project.
+**Lesson:** a review or demo is only evidence for a release when the release
+exists before the meeting.
 
-**Next time:** TODO (team): one specific practice to keep, introduce earlier
-or change.
+**Next time:** cut and deploy the release first, then show that exact tag to
+the Customer.
 
 ## Lesson 2
 
-**What happened:** TODO (team)
+**What happened:** after the release, Dependabot pull requests that raised
+Django to 6.1 were merged although their test check had failed, and `main`
+failed its product checks until
+[#244](https://github.com/team-ok-ITPD/team-OK-itpd/pull/244) and
+[#247](https://github.com/team-ok-ITPD/team-OK-itpd/pull/247) restored the
+release versions.
 
-**Lesson:** TODO (team)
+**Lesson:** a green pipeline only protects the product if a red one blocks the
+merge.
 
-**Next time:** TODO (team)
+**Next time:** make the product checks required on `main` from the first
+sprint, and review dependency updates like any other change.
 
 ## Lesson 3
 
-**What happened:** TODO (team)
+**What happened:** during the handoff preparation, following the quick start
+from a fresh clone showed that `run.py --demo` misread Django's shell output,
+although all automated tests passed (see the
+[Week 10 AI usage record](ai-usage.md)).
 
-**Lesson:** TODO (team)
+**Lesson:** tests check the code, not the first-run experience of a new
+operator.
 
-**Next time:** TODO (team)
+**Next time:** repeat the README quick start from a clean clone before every
+release.
