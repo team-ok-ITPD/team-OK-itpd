@@ -2,9 +2,9 @@
 
 The handoff took place at the demo day on 4 December 2026, which was the
 team's last meeting with the Customer; no separate handoff meeting was held.
-The team reports that the Customer accepted the product there. A team member
-records that decision in [the decision log](docs/decisions.md) from its
-source. See the [Week 10 report](reports/week-10/README.md) and the
+The team reports that the Customer accepted the product there, as at the
+[Week 9 meeting](reports/week-09/meeting-report.md); the acceptance was given
+verbally and is not a written decision. See the [Week 10 report](reports/week-10/README.md) and the
 [Week 9 preparation](reports/week-09/README.md#handoff-preparation).
 
 | Item | Status | Where it lives |

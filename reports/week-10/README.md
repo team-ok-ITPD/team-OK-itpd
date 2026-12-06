@@ -85,9 +85,10 @@ the [technical rehearsal](technical-rehearsal.md) and the
   meeting script, meeting report or transcript.
 - **UATs Not run:** UAT-01, UAT-02 and UAT-03 have no Sprint 10 run because no
   per-test run was recorded at the demo day.
-- **Customer decision not yet recorded:** the acceptance is reported by the
-  team; a member records it in [the decision log](../../docs/decisions.md) from
-  its source.
+- **Customer acceptance not written down:** the Customer accepted the product
+  verbally at the [Week 9 meeting](../week-09/meeting-report.md) and the
+  4 December demo day; it was not recorded as a written decision in
+  [the decision log](../../docs/decisions.md).
 - **Release after the handoff:** REL-10 was cut on 6 December, after the demo
   day, instead of before it, and its deployment to the university VM is not
   recorded in this repository.
