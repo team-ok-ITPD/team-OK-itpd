@@ -16,7 +16,7 @@
       <svg class="icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
     </span>
     <h2 class="card-title">Choose from public bugs</h2>
-    <p class="text-muted">Browse bugs shared by professors and other students. Filter by language and difficulty, then open one in VS Code.</p>
+    <p class="text-muted">Browse bugs shared by professors. Filter by language and difficulty, then open one in VS Code.</p>
     <span class="text-subtle">{{ public_count }} public bug{{ public_count|pluralize }}</span>
     <span class="button secondary">Browse public bugs</span>
   </a>
@@ -27,7 +27,7 @@
     </span>
     <h2 class="card-title">Create with AI</h2>
     <p class="text-muted">Describe the bug you want to practise. An AI writes the buggy code and tests, using your own endpoint and API key.</p>
-    <span class="text-subtle">{% if my_bug_count %}You have created {{ my_bug_count }} bug{{ my_bug_count|pluralize }}{% else %}Your bugs stay private unless you share them{% endif %}</span>
+    <span class="text-subtle">{% if my_bug_count %}You have created {{ my_bug_count }} bug{{ my_bug_count|pluralize }}{% else %}Only you can see the bugs you create{% endif %}</span>
     <span class="button brand">Create with AI</span>
   </a>
 </div>

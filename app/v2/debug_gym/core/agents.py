@@ -51,7 +51,7 @@ def api_credentials(user, *, with_config=False):
             raise AgentError("Your stored API key cannot be read. Save it again in Settings.")
     if not settings.DEBUG_GYM_AGENT_KEY:
         raise AgentError("Add your API key in Settings or ask the administrator to configure the platform key.")
-    pair = (settings.DEBUG_GYM_AGENT_KEY, AgentCredential.Provider.PLATFORM)
+    pair = (settings.DEBUG_GYM_AGENT_KEY, settings.DEBUG_GYM_AGENT_PROVIDER)
     return (*pair, "", "") if with_config else pair
 
 

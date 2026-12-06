@@ -82,8 +82,8 @@ class DashboardTests(StudentTestCase):
         response = self.get()
         self.assertContains(response, "Welcome back, Ali")
         self.assertContains(response, "Group A")
-        self.assertContains(response, "2 students")
         self.assertNotContains(response, "Group B")
+        self.assertNotContains(response, "2 students")  # member counts are not shown
 
     def test_pending_lists_open_unsubmitted_assignments_of_my_groups(self):
         self.assignment("Due tomorrow", days=1)
@@ -122,7 +122,7 @@ class DashboardTests(StudentTestCase):
         self.assertContains(response, "9.5")
         self.assertContains(response, "Clean fix")
         self.assertNotContains(response, "Omar feedback")
-        self.assertEqual(response.context["graded_count"], 1)
+        self.assertEqual(response.context["average_grade"], 9.5)  # only my own grades
 
     def test_empty_states(self):
         loner = User.objects.create_user("lina@example.com", "Lina", PASSWORD)
@@ -803,7 +803,11 @@ class OwnBugTests(StudentTestCase):
 
     def test_private_bug_is_only_mine(self):
         bug = self.my_bug(title="Secret one")
-        self.assertIn("Secret one", self.titles(self.student))
+        self.assertNotIn("Secret one", self.titles(self.student))  # the library is public bugs only
+        self.client.force_login(self.student)
+        self.assertContains(self.client.get(reverse("student:my_workspace")), "Secret one")
+        self.client.force_login(self.other)
+        self.assertNotContains(self.client.get(reverse("student:my_workspace")), "Secret one")
         self.assertNotIn("Secret one", self.titles(self.other))
         self.client.force_login(self.other)
         self.assertEqual(self.client.get(reverse("student:practice_workspace", args=[bug.pk])).status_code, 404)
@@ -816,25 +820,19 @@ class OwnBugTests(StudentTestCase):
         self.assertEqual(page.status_code, 200)
         self.assertNotContains(page, "Edit my bug")
 
-    def test_only_mine_filter(self):
-        self.my_bug(title="Mine")
-        Bug.objects.create(
-            title="Prof public", description="d", buggy_code="x",
-            language="python", difficulty=Bug.Difficulty.EASY,
-            visibility=Bug.Visibility.PUBLIC, created_by=self.prof,
-        )
-        self.assertEqual(sorted(self.titles(self.student)), ["Mine", "Prof public"])
-        self.assertEqual(self.titles(self.student, "?mine=1"), ["Mine"])
-
     def test_edit_my_bug(self):
         bug = self.my_bug()
         self.client.force_login(self.student)
         url = reverse("student:bug_edit", args=[bug.pk])
         self.assertContains(self.client.get(url), "Save changes")
+        page = self.client.get(url)
+        self.assertNotContains(page, "Who can practise it")
+        self.assertNotContains(page, "Every student")
+        # Even a hand-made request cannot share it: a student's bug is always only for them.
         self.client.post(url, self.form_data(title="Renamed", visibility=Bug.Visibility.PUBLIC))
         bug.refresh_from_db()
         self.assertEqual(bug.title, "Renamed")
-        self.assertEqual(bug.visibility, Bug.Visibility.PUBLIC)
+        self.assertEqual(bug.visibility, Bug.Visibility.PRIVATE)
         self.assertEqual(bug.created_by, self.student)
 
     def test_cannot_edit_or_delete_someone_elses_bug(self):
@@ -858,7 +856,7 @@ class OwnBugTests(StudentTestCase):
         self.assertContains(page, "2 practice attempts")
         self.assertContains(page, "1 other student has practised")
         self.assertTrue(Bug.objects.filter(pk=bug.pk).exists())
-        self.assertRedirects(self.client.post(url), self.list_url, fetch_redirect_response=False)
+        self.assertRedirects(self.client.post(url), reverse("student:my_workspace"), fetch_redirect_response=False)
         self.assertFalse(Bug.objects.filter(pk=bug.pk).exists())
         self.assertFalse(Submission.objects.filter(bug_id=bug.pk).exists())
 
@@ -1172,7 +1170,10 @@ class BestSubmissionTests(StudentTestCase):
         self.attempt(a, 1, 3, code="newest code")
         self.client.force_login(self.student)
         response = self.client.get(reverse("student:assignment_workspace", args=[a.pk]))
-        self.assertContains(response, "newest code")
+        # VS Code reopens the newest code; the page shows a summary, never the code itself.
+        self.assertEqual(response.context["latest"].submitted_code, "newest code")
+        self.assertContains(response, "Submitted successfully")
+        self.assertNotContains(response, "newest code")
         self.assertNotContains(response, "best code")
 
     def test_history_marks_the_counted_attempt(self):

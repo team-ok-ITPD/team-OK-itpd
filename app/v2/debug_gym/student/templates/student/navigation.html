@@ -17,9 +17,13 @@
     My assignments
     {% if student_todo_count %}<span class="badge small warning student-nav-count" title="Assignments to do">{{ student_todo_count }}</span>{% endif %}
   </a>
-  <a class="student-nav-link{% if name == 'public_bugs' or name == 'practice_workspace' or name == 'bug_edit' or name == 'bug_delete' %} is-active{% endif %}" href="{% url 'student:public_bugs' %}"{% if name == 'public_bugs' %} aria-current="page"{% endif %}>
+  <a class="student-nav-link{% if name == 'public_bugs' or name == 'practice_workspace' %} is-active{% endif %}" href="{% url 'student:public_bugs' %}"{% if name == 'public_bugs' %} aria-current="page"{% endif %}>
     <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m13 2-9 12h8l-1 8 9-12h-8z"/></svg>
     Practice bugs
+  </a>
+  <a class="student-nav-link{% if name == 'my_workspace' or name == 'bug_edit' or name == 'bug_delete' %} is-active{% endif %}" href="{% url 'student:my_workspace' %}"{% if name == 'my_workspace' %} aria-current="page"{% endif %}>
+    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+    My workspace
   </a>
   <a class="student-nav-link{% if name == 'bug_new' or name == 'bug_create' %} is-active{% endif %}" href="{% url 'student:bug_new' %}"{% if name == 'bug_new' %} aria-current="page"{% endif %}>
     <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>

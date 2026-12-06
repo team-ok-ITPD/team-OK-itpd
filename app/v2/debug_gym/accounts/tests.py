@@ -74,7 +74,7 @@ class DemoLoginTests(TestCase):
 
     def setUp(self):
         out = StringIO()
-        call_command("seed_demo", stdout=out)
+        call_command("seed_demo", "--no-verify", stdout=out)
 
     def test_buttons_show_one_account_per_role(self):
         response = self.client.get(self.url)

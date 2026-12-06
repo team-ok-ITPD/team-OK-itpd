@@ -52,10 +52,9 @@ class StudentBugForm(forms.ModelForm):
 
     class Meta:
         model = Bug
-        fields = ["title", "description", "language", "difficulty", "visibility", "buggy_code", "tests_code"]
+        fields = ["title", "description", "language", "difficulty", "buggy_code", "tests_code"]
         labels = {
             "buggy_code": "Buggy code",
-            "visibility": "Who can practise it",
         }
         help_texts = {
             "description": "What should the code do, and what goes wrong?",
@@ -64,7 +63,6 @@ class StudentBugForm(forms.ModelForm):
         widgets = {
             "description": forms.Textarea(attrs={"rows": 4}),
             "language": forms.TextInput(attrs={"list": "language-options", "placeholder": "e.g. python"}),
-            "visibility": forms.RadioSelect,
             "buggy_code": forms.Textarea(attrs=CODE_ATTRS),
         }
 
@@ -73,13 +71,7 @@ class StudentBugForm(forms.ModelForm):
         # Keep code exactly as typed: stripping would remove the first line's indentation.
         for name in ("buggy_code", "tests_code"):
             self.fields[name].strip = False
-        self.fields["visibility"].choices = [
-            (Bug.Visibility.PRIVATE, "Only me"),
-            (Bug.Visibility.PUBLIC, "Every student"),
-        ]
-        if not self.instance.pk:
-            self.initial.setdefault("visibility", Bug.Visibility.PRIVATE)
-        else:
+        if self.instance.pk:
             self.initial.setdefault("tests_code", bug_tests_code(self.instance))
 
     def clean_language(self):
@@ -96,6 +88,7 @@ class StudentBugForm(forms.ModelForm):
 
     def save(self, commit=True):
         bug = super().save(commit=False)
+        bug.visibility = Bug.Visibility.PRIVATE  # a student's bug is only ever for that student
         bug.project_files, bug.entry_file = build_project(
             bug.language, bug.buggy_code, self.cleaned_data["tests_code"], base=bug.project_files,
         )
@@ -142,12 +135,6 @@ class AIBugForm(forms.Form):
         widget=forms.TextInput(attrs={"list": "language-options", "placeholder": "e.g. python"}),
     )
     difficulty = forms.ChoiceField(choices=Bug.Difficulty.choices, initial=Bug.Difficulty.EASY)
-    visibility = forms.ChoiceField(
-        label="Who can practise it",
-        choices=[(Bug.Visibility.PRIVATE, "Only me"), (Bug.Visibility.PUBLIC, "Every student")],
-        initial=Bug.Visibility.PRIVATE,
-        widget=forms.RadioSelect,
-    )
 
     def __init__(self, *args, has_saved_key=False, **kwargs):
         super().__init__(*args, **kwargs)

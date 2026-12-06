@@ -45,15 +45,7 @@
     {% include "student/includes/field.html" with field=form.difficulty %}
   </div>
 
-  <fieldset class="field visibility-choice{% if form.visibility.errors %} has-error{% endif %}">
-    <legend>{{ form.visibility.label }}</legend>
-    <div class="row">
-      {% for radio in form.visibility %}
-        <label class="radio-option">{{ radio.tag }} {{ radio.choice_label }}</label>
-      {% endfor %}
-    </div>
-    <small class="field-hint">AI bugs are not checked by a professor. Share them only if they look right.</small>
-  </fieldset>
+  <p class="field-hint">Only you will see this bug.</p>
 
   </section>
 

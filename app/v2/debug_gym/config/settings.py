@@ -3,6 +3,15 @@ import os
 import sys
 from pathlib import Path
 
+from dotenv import load_dotenv
+
+# Explicit opt-in; service environment values retain precedence.
+if os.environ.get("DJANGO_ENV_FILE"):
+    env_file = Path(os.environ["DJANGO_ENV_FILE"]).expanduser()
+    if not env_file.is_file():
+        raise RuntimeError("DJANGO_ENV_FILE must name an existing private environment file.")
+    load_dotenv(env_file, override=False, interpolate=False)
+
 BASE_DIR = Path(__file__).resolve().parent.parent
 # Share the existing browser VS Code launcher with the original application.
 sys.path.insert(0, str(BASE_DIR.parents[2]))
@@ -132,5 +141,6 @@ DEBUG_GYM_AGENT_URL = os.getenv("DEBUG_GYM_AGENT_URL", "https://api.openai.com/v
 DEBUG_GYM_AGENT_MODEL = os.getenv("DEBUG_GYM_AGENT_MODEL", "gpt-4.1-mini")
 DEBUG_GYM_GENERATION_RULES_FILE = Path(os.getenv("DEBUG_GYM_GENERATION_RULES_FILE", str(BASE_DIR / "professor" / "generation-rules.md")))
 DEBUG_GYM_AGENT_KEY = os.getenv("DEBUG_GYM_AGENT_KEY", "")
+DEBUG_GYM_AGENT_PROVIDER = os.getenv("DEBUG_GYM_AGENT_PROVIDER", "platform")
 DEBUG_GYM_KEY_FILE = BASE_DIR / ".agent-encryption-key"
 DATA_UPLOAD_MAX_MEMORY_SIZE = 6_000_000

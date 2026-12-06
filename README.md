@@ -101,8 +101,25 @@ Debug GYM is under active development as part of the ITPD course. The reports an
 
 ## Dummy data
 
-How to use it again
+Run these from `app/v2/debug_gym/`. Demo accounts end in `@demo.debuggym.test`,
+and `--reset` and `--delete` touch only their data.
 
-python manage.py seed_demo
-python manage.py seed_demo --reset
-python manage.py seed_demo --delete
+```bash
+python manage.py seed_demo             # add the demo data once
+python manage.py seed_demo --reset     # delete it and add it again
+python manage.py seed_demo --delete    # delete it only
+python manage.py seed_demo --no-verify # skip running tests in Docker
+```
+
+The data shows:
+
+- groups with a course and group number, plus one archived group
+- a withdrawn assignment
+- a bug with hidden tests
+- a public bug a student copied into My Workspace
+- an agent review with one flagged submission
+- test counts on submissions
+
+The test counts come from running each bug's tests in the `debug-gym-ide`
+image. Without Docker or that image, the command still works but records no
+test counts.

@@ -992,11 +992,7 @@ pre {
   align-items: start;
   display: grid;
   gap: var(--space-4);
-  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
-}
-
-.student-grades {
-  grid-column: 1 / -1;
+  grid-template-columns: minmax(0, 1fr);
 }
 
 /* Scroll wide tables inside their card; the table itself stays full width. */
@@ -1006,19 +1002,6 @@ pre {
 
 .card-heading {
   justify-content: space-between;
-}
-
-.student-list {
-  display: grid;
-  gap: var(--space-3);
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-.student-list li {
-  display: grid;
-  gap: var(--space-1);
 }
 
 @media (max-width: 900px) {
@@ -1360,28 +1343,10 @@ pre {
   white-space: pre;
 }
 
-.visibility-choice {
-  border: 0;
-  margin: 0;
-  padding: 0;
-}
-
-.visibility-choice legend {
-  font-size: var(--text-sm);
-  font-weight: var(--weight-semibold);
-  margin-bottom: var(--space-2);
-  padding: 0;
-}
-
 .radio-option {
   align-items: center;
   display: inline-flex;
   gap: var(--space-2);
-}
-
-.only-mine {
-  align-self: center;
-  font-size: var(--text-sm);
 }
 
 .form-actions {
@@ -1390,14 +1355,6 @@ pre {
 
 .delete-card {
   max-width: var(--content-narrow);
-}
-
-.visibility-choice input[type="radio"],
-.only-mine input[type="checkbox"] {
-  accent-color: var(--color-accent);
-  min-height: 0;
-  padding: 0;
-  width: auto;
 }
 
 /* Page: student/bug_ai_form */
@@ -2131,4 +2088,26 @@ pre {
 
 .membership-option[hidden] {
   display: none;
+}
+
+/* Page: student/my_workspace */
+
+.workspace-section {
+  margin-bottom: var(--space-6);
+}
+
+/* Page: student/bug_workspace - pairing code and submission summary */
+
+.pairing-code {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.pairing-code code {
+  font-size: var(--text-md);
+  letter-spacing: var(--tracking-wide);
+}
+
+.submission-summary .meta-list {
+  margin-bottom: 0;
 }

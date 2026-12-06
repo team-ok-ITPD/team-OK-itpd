@@ -190,6 +190,10 @@ class Bug(models.Model):
         db_column="created_by",
         limit_choices_to={"role__in": [User.Role.ADMIN, User.Role.PROFESSOR]},
     )
+    # A student's private copy of a public bug points to the bug it was copied from.
+    copied_from = models.ForeignKey(
+        "self", null=True, blank=True, on_delete=models.SET_NULL, related_name="copies",
+    )
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 

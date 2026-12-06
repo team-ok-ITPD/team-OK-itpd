@@ -164,3 +164,53 @@ not receive links and cannot use the password-setup endpoint.
 
 Actual SMTP delivery requires operator configuration and is not established by
 tests against Django's in-memory email backend.
+
+### Gmail Deployment
+
+Use the v2 template `app/v2/debug_gym/.env.example`, not the root catalog
+template. Copy it outside the checkout, restrict its directory to mode `700`
+and its file to `600`. Privately fill in the reachable application origin
+(including its port), sending Gmail account, sender address and Google
+**App Password**. Enable Google two-step verification first; account policy
+may restrict App Password availability. Never use the ordinary Google
+password, commit the completed file or print it in logs.
+
+The current VM runs v2 as `debug-gym.service`. Its additional systemd file
+`/etc/systemd/system/debug-gym.service.d/account-mail.conf` contains:
+
+```ini
+[Service]
+EnvironmentFile=/root/.config/debug-gym/account-mail.env
+```
+
+This loads the private mail settings without replacing `/etc/debug-gym.env`.
+After changing the unit or drop-in, run `systemctl daemon-reload`, then
+`systemctl restart debug-gym.service`. For later changes to the private
+mail file alone, restart the service. Configuration persists across service
+restarts; a recreated VM needs the private file restored securely by its owner.
+
+Alternatively, set `DJANGO_ENV_FILE` in the actual Django service environment
+to an absolute private-file path. This optional loader works for management
+commands, WSGI and ASGI; arbitrary `.env` files are not discovered.
+Existing process environment values take precedence. In containers, mount
+the file read-only and use its container path. An export in an unrelated
+shell does not configure a running service.
+
+After updating code and installing the v2 requirements with the application's
+virtual environment, check SMTP from `app/v2/debug_gym`:
+
+```sh
+export DJANGO_ENV_FILE="$HOME/.config/debug-gym/account-mail.env"
+python manage.py check_account_email
+```
+
+The command authenticates without sending mail and hides provider error
+details. If it fails, check outbound TCP port `587`, STARTTLS, the SMTP login
+and App Password. A successful shell check does not prove that the running
+service has the same environment or that inbox delivery works.
+
+After restarting the actual service, use **Edit → Send access link** for an
+active account with a real recipient address. Confirm receipt (including
+Spam) and the deployed origin in its link. Demo `.test` addresses cannot
+receive mail. Failed deliveries are not retried automatically: resend
+explicitly after fixing configuration. Do not recreate accounts or reset data.

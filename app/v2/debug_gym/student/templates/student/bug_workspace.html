@@ -2,7 +2,7 @@
 {% extends "base.html" %}
 {% load static %}
 {% block title %}{% if assignment %}Solve{% else %}Practice{% endif %}: {{ bug.title }} · Debug Gym{% endblock %}
-{% block head %}<script src="{% static 'student/busy-button.js' %}" defer></script><script src="{% static 'student/workspace-updates.js' %}" defer></script>{% endblock %}
+{% block head %}<script src="{% static 'student/busy-button.js' %}" defer></script><script src="{% static 'student/workspace-updates.js' %}" defer></script><script src="{% static 'student/copy-button.js' %}" defer></script>{% endblock %}
 {% block content %}
 {% if assignment %}
   <header class="page-header">
@@ -22,6 +22,11 @@
       <a class="button ghost" href="{% url 'student:public_bugs' %}">All practice bugs</a>
       {% if bug.created_by_id == user.id %}
         <a class="button secondary" href="{% url 'student:bug_edit' bug.pk %}">Edit my bug</a>
+      {% elif bug.visibility == "public" %}
+        <form method="post" action="{% url 'student:bug_copy' bug.pk %}">
+          {% csrf_token %}
+          <button class="button secondary" type="submit">Copy to my workspace</button>
+        </form>
       {% endif %}
     </div>
   </header>
@@ -58,7 +63,10 @@
         {% else %}
           <dt>Mode</dt>
           <dd><span class="badge accent">Practice</span></dd>
-          {% if bug.created_by_id == user.id %}
+          {% if bug.copied_from %}
+            <dt>Copied from</dt>
+            <dd><a href="{% url 'student:practice_workspace' bug.copied_from_id %}">{{ bug.copied_from.title }}</a> · only you can see this copy</dd>
+          {% elif bug.created_by_id == user.id %}
             <dt>Written by</dt>
             <dd>You · {% if bug.visibility == "public" %}every student can practise it{% else %}only you can see it{% endif %}</dd>
           {% endif %}
@@ -101,7 +109,7 @@
         <span class="badge small">{{ bug.language }}</span>
       </div>
       {% if blocked %}
-        <p class="text-muted">This work is closed, so VS Code is not offered. Your last code is below.</p>
+        <p class="text-muted">This work is closed, so VS Code is not offered.</p>
       {% else %}
         <ol class="vscode-steps">
           <li>Open your own VS Code. The bug is in <code>{{ code_file }}</code>{% if latest %}, starting from your last submission{% endif %}.</li>
@@ -133,10 +141,13 @@
             </form>
           </div>
           {% if pairing_code %}
-            <p class="alert info" role="status">
-              Enter this one-time code in the Debug Gym VS Code extension within 10 minutes:
-              <code>{{ pairing_code }}</code>
-            </p>
+            <div class="alert info pairing-code" role="status">
+              <span>Enter this one-time code in the Debug Gym VS Code extension within 10 minutes:</span>
+              <div class="row">
+                <code id="pairing-code">{{ pairing_code }}</code>
+                <button class="button small secondary" type="button" data-copy="#pairing-code" data-copied-label="Copied ✓">Copy code</button>
+              </div>
+            </div>
           {% endif %}
         {% endif %}
       {% endif %}
@@ -145,10 +156,15 @@
          data-has-tests="{% if project_has_tests %}true{% else %}false{% endif %}">Checking for updates…</p>
     </section>
 
-    <section class="card" data-latest-submission {% if not latest %}hidden{% endif %}>
+    <section class="card submission-summary" data-latest-submission {% if not latest %}hidden{% endif %}>
       <h2 class="card-title">Your last {% if assignment %}submission{% else %}attempt{% endif %}</h2>
-      <p class="text-subtle" data-latest-submitted-at>{% if latest %}{{ latest.submitted_at|date:"M j, Y H:i" }}{% endif %}</p>
-      <pre class="code"><code data-latest-submitted-code>{% if latest %}{{ latest.submitted_code }}{% endif %}</code></pre>
+      <p><span class="badge success">Submitted successfully</span></p>
+      <dl class="meta-list">
+        <dt>When</dt>
+        <dd data-latest-submitted-at>{% if latest %}{{ latest.submitted_at|date:"M j, Y H:i" }}{% endif %}</dd>
+        <dt>Tests</dt>
+        <dd data-latest-tests>{% if latest.tests_total != None %}{{ latest.tests_passed }} / {{ latest.tests_total }} passed{% else %}No automated result{% endif %}</dd>
+      </dl>
     </section>
   </div>
 </div>
