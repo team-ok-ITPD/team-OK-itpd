@@ -74,7 +74,8 @@ The documentation site build and its navigation.
   checked as a reader will use them. Without it, an index can point at a file
   that is not reachable from the published documentation site.
 - **Owner:** Team documentation owner.
-- **Where:** `mkdocs.yml`, `requirements-docs.txt`, `scripts/docs_links.py` and
+- **Where:** `mkdocs.yml` (Material for MkDocs theme), `requirements-docs.txt`,
+  `scripts/docs_links.py`, `docs/stylesheets/extra.css`, `docs/assets/` and
   `docs/index.md`.
 - **Connections:**
   - `reads` the maintained documents named in [CFG-07](#cfg-07): an omitted

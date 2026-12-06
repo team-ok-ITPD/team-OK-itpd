@@ -26,6 +26,12 @@ and the 1.0.0 changelog section. The acceptance is recorded as reported by the
 team; the agent did not write a Customer decision, a reflection or a
 retrospective.
 
+At the user's request it also restyled the documentation site: the Material
+for MkDocs theme with the app's colours, grouped navigation tabs, light and
+dark modes, and a card-based home page; page content is unchanged apart from
+the home page layout. The strict build and a local browser preview in both
+modes were checked.
+
 **How it was checked:** the v2 Django and Node tests passed locally,
 including new grading tests, and the grading page was tried in a browser on a
 scratch copy with demo data; the
