@@ -140,7 +140,8 @@ The container build, Python dependency locks and dependency-update settings.
   use version ranges, which the product workflow installs; the IDE image pins
   its code-server base image and installs a `pytest` range. Dependabot watches
   the GitHub Actions, `app/v2/debug_gym` for pip and `app/v2/ide` for Docker;
-  it does not propose major Django upgrades, which need their own task.
+  it does not propose Django 6 or cryptography newer than 46, the v1.0.0
+  versions; moving either needs its own task.
 - **Connections:**
   - `produces` [CFG-02](#cfg-02): product and container checks build these
     inputs; an unpinned or incompatible update can fail the pipeline.

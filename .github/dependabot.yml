@@ -10,10 +10,13 @@ updates:
     directory: /app/v2/debug_gym
     schedule:
       interval: weekly
-    # The product runs on Django 5.2; a major upgrade needs its own task and tests.
+    # Keep the v1.0.0 handoff versions: Django 6 fails the product tests, and
+    # moving either package needs its own task and tests.
     ignore:
       - dependency-name: django
-        update-types: ["version-update:semver-major"]
+        versions: [">=6.0"]
+      - dependency-name: cryptography
+        versions: [">=47.0.0"]
 
   - package-ecosystem: docker
     directory: /app/v2/ide
