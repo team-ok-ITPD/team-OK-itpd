@@ -10,6 +10,10 @@ updates:
     directory: /app/v2/debug_gym
     schedule:
       interval: weekly
+    # The product runs on Django 5.2; a major upgrade needs its own task and tests.
+    ignore:
+      - dependency-name: django
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: docker
     directory: /app/v2/ide
