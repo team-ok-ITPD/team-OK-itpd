@@ -183,7 +183,8 @@ The steps and configuration belong to the
 records the configuration shape and no credential.
 
 To check the pipeline without counting as learner activity, run
-`python scripts/send_smoke_event.py --url <backend address>`. It sends one event
+`python scripts/send_smoke_event.py --url <backend address>` from the
+[v0.4.0 release](https://github.com/team-ok-ITPD/team-OK-itpd/blob/v0.4.0/scripts/send_smoke_event.py). It sends one event
 of each kind with `source = smoke`, and every query on this page excludes that
 source.
 
@@ -210,3 +211,9 @@ The planned OpenPanel instance on the university VM stores the events in the
 environment's project. Collection is disabled by leaving
 `DEBUG_GYM_ANALYTICS_URL` unset. No analytics backend currently stores the
 events outside temporary development checks.
+
+Note, 2026-12-06: the legacy prepared-exercise catalog was removed before the
+handoff, together with the event emission this plan describes. The current
+product sends no analytics events and reads no `DEBUG_GYM_ANALYTICS_URL`, so
+none of the queries above has a result. The plan is kept as written for the
+team and Customer to retire or reuse.

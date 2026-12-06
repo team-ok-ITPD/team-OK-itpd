@@ -6,8 +6,13 @@ the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.0.0](https://github.com/team-ok-ITPD/team-OK-itpd/releases/tag/v1.0.0) - 2026-12-06
+
 ### Added
 
+- Professors grade each student's counted submission with optional feedback
+  after results open; the grade appears in the results table, in a new Grade
+  column of the CSV export and on the student's results page.
 - Gmail deployment template, optional explicit private environment-file loading
   and a credential-redacted SMTP authentication check that sends no email.
 - Shared AI keys support an explicit provider, including OpenRouter. Personal
@@ -87,9 +92,23 @@ the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Administrator account forms use one password input with Show/Hide.
   Membership management is centralized in Students; administrator assignment
   inspection pages and separate group-member pages are removed.
+- The Django v2 site in `app/v2/debug_gym` is the only product. Professor
+  authoring, student VS Code sessions and submission checks all use the
+  `debug-gym-v2-ide` image by default; operators build it from `app/v2/ide`
+  before starting the site.
+- `run.py --demo` loads the demo accounts and exercises with `seed_demo` and
+  keeps existing demo data instead of loading it twice.
+
+### Removed
+
+- The legacy prepared-exercise catalog with its exercise, root Docker Compose
+  deployment, host launchers, analytics events and request metrics.
+- The earlier Django prototype in `app/adel_b`; the code v2 still used from it
+  now lives in v2.
 
 ### Fixed
 
+- `run.py` reports correctly whether demo data or any account already exists.
 - CSV password updates for existing students send an access-link message,
   not a new-account invitation; new accounts still receive welcome emails.
 - Local VS Code pairing accepts a student's own private practice exercises

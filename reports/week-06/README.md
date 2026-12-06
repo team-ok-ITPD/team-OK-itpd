@@ -104,7 +104,7 @@ and its own green checks.
 ## Deviations
 
 - The university VM and the two telemetry backends are not available to the team, so no backend, no dashboard, no staging or production deployment and no `QR-06 QRT-01` run exist.
-- The team has not run `QR-06 QRT-01`, so its [script](../../scripts/check_sli.py) is untested against an observability backend.
+- The team has not run `QR-06 QRT-01`, so its [script](https://github.com/team-ok-ITPD/team-OK-itpd/blob/v0.4.0/scripts/check_sli.py) is untested against an observability backend.
 - No analytics metric has a measured value, and no staging smoke event reached a backend.
 - `REL-06` is not cut because there is no final production deployment or passed deployed QRT.
 - The two required product-analyst and system-operator stories were not created;

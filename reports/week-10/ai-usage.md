@@ -1,5 +1,55 @@
 # Week 10 AI usage
 
+## 2026-12-06 handoff preparation
+
+**Tools:** Claude Code (Claude Opus 5.5), working on branch `handoff` at the
+user's request. The user planned and approved each step and commits the
+changes after their own review; the agent made no commit.
+
+**How it was used:** the agent moved the code v2 still imported from
+`app/adel_b` into v2, removed the legacy catalog and `app/adel_b`, rewrote the
+product CI for v2 with a real Docker check, fixed `run.py --demo`, rewrote the
+README with new screenshots, brought the QR-02 containment script into the
+branch and adapted it to v2, and updated the setup, deployment, features,
+architecture, configuration, AGENTS.md and changelog text. Requirement records
+for removed capabilities received dated notes only; their wording and status
+are unchanged.
+
+After the user reported the Customer's acceptance at the 4 December demo day
+and named the team's roles, the agent created issues
+[#235](https://github.com/team-ok-ITPD/team-OK-itpd/issues/235) and
+[#236](https://github.com/team-ok-ITPD/team-OK-itpd/issues/236) at the user's
+request, added the professor grading page and the CSV Grade column with tests,
+removed three scripts of the removed catalog, and drafted `handoff.md`, this
+week's final report, the Sprint 10 and REL-10 entries, the UAT Sprint 10 rows
+and the 1.0.0 changelog section. The acceptance is recorded as reported by the
+team; the agent did not write a Customer decision, a reflection or a
+retrospective.
+
+At the user's request it also restyled the documentation site: the Material
+for MkDocs theme with the app's colours, grouped navigation tabs, light and
+dark modes, and a card-based home page; page content is unchanged apart from
+the home page layout. The strict build and a local browser preview in both
+modes were checked.
+
+**How it was checked:** the v2 Django and Node tests passed locally,
+including new grading tests, and the grading page was tried in a browser on a
+scratch copy with demo data; the
+opt-in Docker runtime test passed against the rebuilt `debug-gym-v2-ide`
+image; a browser run covered professor and student flows with demo data; the
+quick start was repeated from a fresh clone; and a QR-02 re-run matched the
+recorded evidence. Markdown lint, the strict MkDocs build and
+`git diff --check` were run on the final documentation.
+
+**What worked:** small approved steps with a check after each one. Running
+the quick start from a fresh clone exposed that `run.py` misread Django 5.2's
+shell output, which was then fixed.
+
+**What did not / not verified:** the new GitHub Actions workflow has not run
+yet, nothing was deployed to the university VM, and no UAT run or threshold
+verdict is claimed. The reflection, retrospective and Customer decision entry
+are left to the team.
+
 ## 2026-12-04–05 deployed Gmail configuration and handoff preparation
 
 At the user's request, OpenCode inspected the VM's existing systemd service
@@ -36,6 +86,14 @@ The provider still rejected requests from that host with HTTP 403, including
 requests to its public models endpoint. Successful deployed generation is not
 claimed. Codex added explicit shared-provider selection, fallback/precedence
 regression tests and deployment instructions. No real credentials are committed.
+
+## 2026-12-03 QR-02 containment check and exam preparation
+
+Claude Code (Claude Opus 5.5) wrote `scripts/qr02_containment.py` at the
+user's request, ran it against the local `debug-gym-ide` image and recorded the
+[results](qr02-containment.md). It also drafted the final-exam pitch deck,
+which is kept outside this repository. The product source was not changed.
+No Customer decision, acceptance or QR-02 QRT-01 verdict is claimed.
 
 ## 2026-12-03 professor demo preparation
 

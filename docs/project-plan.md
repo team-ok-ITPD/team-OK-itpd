@@ -157,17 +157,29 @@ See [closeout preparation](../reports/week-09/closeout-checklist.md).
 
 ### SPRINT-10
 
-Provisional goal: The Customer can take over a tagged deployed product with a
-verified teaching journey and clear user and deployment instructions.
+Hand the Customer a released, documented product: professors assign, students
+fix and submit, and professors grade and export results, with user, setup and
+deployment instructions a new operator can follow.
 
-- **Due:** 2026-12-06, per the Assignment 9 revision supplied by the team.
+- **Due:** 2026-12-06
+- **Sprint Backlog:** [the issues scheduled into SPRINT-10](https://github.com/team-ok-ITPD/team-OK-itpd/milestone/8)
+- **Planned Velocity:** 0; the scheduled work is task work, because no product story was scheduled into the sprint.
+- **Actual Velocity:** 0. There is no later sprint; unfinished work remains open in the unscheduled product backlog.
 
-The [SPRINT-10 milestone](https://github.com/team-ok-ITPD/team-OK-itpd/milestone/8)
-is created provisionally. No backlog or velocity is claimed before team
-refinement. Candidate scope and deferred features are in
-[handoff preparation](../reports/week-09/handoff-preparation.md).
+The handoff took place at the 4 December demo day, the team's last meeting with
+the Customer; no separate handoff meeting was held. The team reports that the
+Customer accepted the product there. The [Week 10 report](../reports/week-10/README.md)
+records the evidence and deviations.
 
 #### REL-10
+
+- **Released:** [v1.0.0](https://github.com/team-ok-ITPD/team-OK-itpd/releases/tag/v1.0.0) on 2026-12-06.
+- **Checked QRs:** None. The
+  [Quality Requirement Testing Plan](#quality-requirement-testing-plan) carries
+  every planned and unverified test.
+- **Checked UATs:** None. The product was demonstrated at the 4 December demo
+  day without a recorded per-test run; see the
+  [Week 10 deviations](../reports/week-10/README.md#deviations).
 
 ## Quality Requirement Testing Plan
 
@@ -185,6 +197,13 @@ the required staging conditions or prior instrumentation verification.
 The team reports instructor approval of a recording-requirement exception;
 the remaining conditions still require verification.
 No check sprint or passing/failing verdict is claimed from these observations.
+
+Supplementary evidence, 2026-12-03: a
+[scripted check of the submission-verification containers](../reports/week-10/qr02-containment.md)
+found no network, file or capability escape, but runaway submissions stopped
+after about 35–37 s against QR-02's 30-second measure, and two concurrent
+runaways made an honest submission wait 10 s and receive "busy". It does not
+run QR-02 QRT-01's five-workspace procedure, so that row remains Not verified.
 
 ## Progress Monitoring
 

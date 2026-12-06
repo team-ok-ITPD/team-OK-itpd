@@ -19,7 +19,7 @@ from django.views.decorators.http import require_POST
 from core.models import Assignment, Bug, Submission, WorkspacePairingCode
 from core.permissions import student_required
 
-from app.adel_b.bugs.verification import VerificationBusy
+from core.verification import VerificationBusy
 from core.runtime import RuntimeError as VerificationError
 from core.bridge import ensure_ide_relay, ide_server_url
 from core.runtime import verify

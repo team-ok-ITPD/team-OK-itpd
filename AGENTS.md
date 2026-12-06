@@ -4,12 +4,11 @@ Read the applicable rule through [the course SKILL.md](https://github.com/inno-i
 
 ## Repository Layout
 
-- `app/` is the Python catalog server and its `static/` HTML, CSS and JavaScript.
-- `exercise/` is learner-facing buggy code, tests and debugger configuration; `exercise_author/` holds the reference implementation outside the workspace.
-- `product_tests/` checks the product and the buggy/reference contract.
+- `app/v2/debug_gym/` is the Django product: `accounts`, `admin_panel`, `professor`, `student` and `core` (Docker runtime, verification, VS Code sessions), with `templates/`, `static/`, `run.py` and its own `docs/`.
+- `app/v2/ide/` is the VS Code image (`debug-gym-v2-ide`) and its `vscode-extension/`.
 - `docs/` holds maintained requirements, architecture, plans and terminology.
 - `reports/week-NN/` holds that week's evidence and AI disclosure.
-- `runners/` holds optional host launchers; `scripts/` holds container and documentation helpers.
+- `scripts/` holds documentation and evidence helpers, such as the QR-02 containment check.
 - `.github/` holds CI and issue forms. `site/` is generated and ignored.
 
 ## Configuration
@@ -20,12 +19,13 @@ Read the applicable rule through [the course SKILL.md](https://github.com/inno-i
 
 ## Checks
 
-- Install `requirements.lock` and run `python -m pytest -q` from the repository root. The intentionally buggy exercise fails its own tests; the product suite must pass.
-- Run `docker compose config --quiet` and `docker compose build` for container changes. Product checks CI builds the image and smoke-tests both applications.
+- In `app/v2/debug_gym/`, install `requirements.txt` and run `python manage.py check`, `python manage.py makemigrations --check --dry-run` and `python manage.py test`; Product checks CI repeats them.
+- Run `node --test professor/frontend-tests/*.test.cjs` there, and `node --test test/*.test.js` in `app/v2/ide/vscode-extension/`.
+- For runtime or image changes, build `docker build -t debug-gym-v2-ide app/v2/ide` and run `DEBUG_GYM_DOCKER_TESTS=1 python manage.py test core.test_runtime_docker`; the CI container job does the same and starts the site.
 - Install `requirements-docs.txt` and run `python -m mkdocs build --strict`; Documentation site CI repeats it.
 - Run `npx --yes markdownlint-cli2@0.20.0 "**/*.md"`; Markdown check CI repeats it.
 - Check Links CI uses Lychee over the repository; external checks need network.
-- Run `git diff --check`. Green pytest alone does not establish browser UI, SSH, authentication, Customer acceptance or quality-target compliance.
+- Run `git diff --check`. Green tests alone do not establish browser UI, SSH, Customer acceptance or quality-target compliance.
 
 ## Conventions
 
@@ -33,7 +33,7 @@ Read the applicable rule through [the course SKILL.md](https://github.com/inno-i
 - Python uses four spaces and snake_case; frontend code is plain HTML/CSS/JavaScript. Preserve LF in shell scripts.
 - Keep identifiers and anchors stable; distinguish required behavior from observed evidence.
 - Preserve Customer criteria unless a genuine decision authorizes a change. Never invent approval or a completed test.
-- Do not overwrite a learner's volume or reset it without a named disposable test project or the user's instruction.
+- Do not overwrite or reset a user's `db.sqlite3`, workspaces folder or `.agent-encryption-key` without the user's instruction; use a scratch copy for tests.
 - Disclose AI assistance in the current week's report.
 
 ## Files An Agent Must Not Edit

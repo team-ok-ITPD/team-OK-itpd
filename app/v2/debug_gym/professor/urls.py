@@ -13,6 +13,10 @@ urlpatterns = [
     path("groups/<int:group_pk>/assignments/<int:pk>/close/", views.close_assignment, name="close"),
     path("groups/<int:group_pk>/assignments/<int:pk>/unassign/", views.unassign, name="unassign"),
     path("groups/<int:group_pk>/assignments/<int:pk>/export/", views.export_results, name="export"),
+    path(
+        "groups/<int:group_pk>/assignments/<int:pk>/submissions/<int:submission_pk>/grade/",
+        views.grade_submission, name="grade",
+    ),
     path("bugs/", views.catalog, name="bugs"),
     path("bugs/new/", views.create_exercise, name="create"),
     path("bugs/generate/", views.generate_exercise, name="generate"),

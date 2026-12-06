@@ -1,4 +1,3 @@
-.*static.*bugs/styles\.css.*
 https://www\.codewars\.com/kata\?tags=Debugging
 # The historical candidate's site returns HTTP 402 to automated link checkers.
 https://www\.codritium\.com/

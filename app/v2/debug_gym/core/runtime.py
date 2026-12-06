@@ -12,8 +12,8 @@ import docker
 from requests.exceptions import RequestException
 from django.conf import settings
 
-from app.adel_b.bugs.ide import IdeError, start_ide
-from app.adel_b.bugs.verification import VerificationGate
+from .ide import IdeError, start_ide
+from .verification import VerificationGate
 from .projects import ProjectError, entry_path, project_files, python_test_files, validate_project, verification_files
 
 gate = VerificationGate(concurrency=2, queue_size=8, wait_timeout=10)

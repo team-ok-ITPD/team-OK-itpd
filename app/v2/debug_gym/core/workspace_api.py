@@ -20,7 +20,7 @@ from .models import Assignment, Bug, Submission, User, WorkspacePairingCode, Wor
 from .projects import ProjectError, entry_path, project_files, python_test_files, validate_project, split_author_files
 from .bridge import ensure_ide_relay, ide_server_url, site_url
 from .runtime import IdeError, RuntimeError, open_workspace, verify
-from app.adel_b.bugs.verification import VerificationBusy
+from .verification import VerificationBusy
 
 
 def session_allowed(session):

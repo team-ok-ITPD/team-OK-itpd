@@ -287,6 +287,63 @@ class TeachingWorkflowTests(TestCase):
         self.assertNotIn("code", response.content.decode())
         self.assertEqual(response["Cache-Control"], "no-store")
 
+    def grade_url(self, assignment, submission, group=None):
+        return reverse("professor:grade", args=[(group or self.group).pk, assignment.pk, submission.pk])
+
+    def test_professor_grades_counted_submission_and_exports_grade(self):
+        assignment = self.assignment(timezone.now() - timedelta(days=1))
+        weaker = Submission.objects.create(
+            assignment=assignment, bug=self.bug, student=self.student,
+            submitted_code="first", tests_passed=2, tests_total=5,
+        )
+        counted = Submission.objects.create(
+            assignment=assignment, bug=self.bug, student=self.student,
+            submitted_code="second", tests_passed=5, tests_total=5,
+        )
+        page = self.client.get(self.assignment_url("assignment", assignment))
+        self.assertContains(page, self.grade_url(assignment, counted))
+        self.assertEqual(self.client.get(self.grade_url(assignment, weaker)).status_code, 404)
+        self.assertContains(self.client.get(self.grade_url(assignment, counted)), "second")
+        invalid = self.client.post(self.grade_url(assignment, counted), {"grade": "-1"})
+        self.assertEqual(invalid.status_code, 200)
+        counted.refresh_from_db()
+        self.assertIsNone(counted.grade)
+        response = self.client.post(
+            self.grade_url(assignment, counted), {"grade": "87.5", "feedback": "Clear fix."},
+        )
+        self.assertRedirects(response, self.assignment_url("assignment", assignment))
+        counted.refresh_from_db()
+        self.assertEqual(str(counted.grade), "87.50")
+        self.assertEqual(counted.feedback, "Clear fix.")
+        self.assertEqual(counted.status, Submission.Status.GRADED)
+        self.assertIsNotNone(counted.graded_at)
+        self.assertContains(self.client.get(self.assignment_url("assignment", assignment)), "Edit grade")
+        export = self.client.get(self.assignment_url("export", assignment)).content.decode()
+        self.assertIn("Review notes,Grade", export)
+        self.assertIn(",5,5,Verified,Not checked,,87.50", export)
+        self.client.force_login(self.student)
+        self.assertContains(self.client.get(reverse("student:results")), "Clear fix.")
+
+    def test_grading_is_refused_before_results_or_for_others(self):
+        assignment = self.assignment(timezone.now() + timedelta(days=1))
+        submission = Submission.objects.create(
+            assignment=assignment, bug=self.bug, student=self.student,
+            submitted_code="code", tests_passed=1, tests_total=5,
+        )
+        url = self.grade_url(assignment, submission)
+        self.assertEqual(self.client.get(url).status_code, 403)
+        self.assertEqual(self.client.post(url, {"grade": "10"}).status_code, 403)
+        submission.refresh_from_db()
+        self.assertIsNone(submission.grade)
+        self.client.post(self.assignment_url("close", assignment), {"confirm": "yes"})
+        self.assertEqual(self.client.get(url).status_code, 200)
+        self.client.force_login(self.other)
+        self.assertEqual(self.client.post(url, {"grade": "10"}).status_code, 404)
+        self.client.force_login(self.student)
+        self.assertNotEqual(self.client.post(url, {"grade": "10"}).status_code, 200)
+        submission.refresh_from_db()
+        self.assertIsNone(submission.grade)
+
     def test_other_teacher_cannot_read_results_or_change_assignment(self):
         assignment = self.assignment()
         self.client.force_login(self.other)

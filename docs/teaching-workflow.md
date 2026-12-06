@@ -14,6 +14,7 @@ development chat. Customer decision records retain their own sources.
 | Result availability | After the deadline or manual closure. Without a deadline, manual closure is required. |
 | Result table | Student full name, email and best verified test counts. Missing counts show Awaiting verification. |
 | CSV export | The same availability and access checks apply to the downloadable result table. |
+| Grading | After results open, the owning professor grades each student's counted submission with optional feedback. The grade is stored as entered, never calculated, appears in the CSV export's Grade column and is shown to the student. Withdrawn assignments cannot be graded. |
 | Exercise catalog | Live title search with independent availability (all/public/private) and owner (all/my/others) filters. Cards show owners and link to exercise details. Only the opened exercise page has Assign to a group, with an owned-group/optional-deadline dialog. Filtering remains scoped on the server. Owners can publish and unpublish; other authors' public exercises remain read-only. |
 | Project import | ZIP only, limited to 5 MB compressed, 5 MB expanded and 100 text files, checked on the server. Title, language and project are required; description and difficulty are optional. The entry file is detected when unambiguous. |
 | Creation from a group | Upload and generation use separate keyboard-accessible tabs. Saves a private exercise and its assignment together, then returns to that group. Validation errors keep the relevant tab open. |
@@ -36,9 +37,10 @@ the removed field's definition so existing databases can be upgraded.
 
 ## Local Setup
 
-Install `app/v2/debug_gym/requirements.txt`, run the v2 migrations and build the
-repository's Dockerfile with tag `debug-gym-ide`. Run the v2 Django server on
-`127.0.0.1:8002`.
+Follow [Setup and run](setup.md): build `app/v2/ide` with tag
+`debug-gym-v2-ide`, then start the site with `run.py` or install
+`app/v2/debug_gym/requirements.txt`, run the migrations and run the Django
+server.
 
 Run this separate worker from `app/v2/debug_gym` alongside the web server.
 
@@ -67,7 +69,7 @@ logins to the ignored `app/v2/debug_gym/DEMO_ACCOUNTS.md`.
 | `DEBUG_GYM_AGENT_URL` | Server-controlled Chat Completions endpoint, defaulting to OpenAI. |
 | `DEBUG_GYM_AGENT_MODEL` | Provider model name, defaulting to `gpt-4.1-mini`. |
 | `DEBUG_GYM_GENERATION_RULES_FILE` | Generation rules MD; defaults to `app/v2/debug_gym/professor/generation-rules.md`. Missing/empty/oversized rules fail before any provider request. |
-| `DEBUG_GYM_IDE_IMAGE` | Common workspace and test image, defaulting to `debug-gym-ide`. |
+| `DEBUG_GYM_IDE_IMAGE` | Professor workspace and server-side test image, defaulting to `debug-gym-v2-ide`. |
 | `DEBUG_GYM_STUDENT_IDE_IMAGE` | Student code-server image, defaulting to `debug-gym-v2-ide`. Rebuild it after extension changes. |
 | `DEBUG_GYM_SITE_URL` | Browser-facing platform URL. |
 | `DEBUG_GYM_IDE_SERVER_URL` | Platform address reachable from the VS Code container. |

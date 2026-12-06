@@ -11,29 +11,49 @@ This document records the architecture serving the scope in the [product vision]
 
 ## Container View
 
-The product runs as two applications and one store in a learner-local Docker deployment, as decided in [ADR-001](adr/ADR-001.md).
+The product is one Django website that starts Docker containers for VS Code
+sessions and for submission checks, plus a review worker that shares its
+database. It runs on one server: the university VM in production, or a
+contributor's computer during development.
 
 ![Container view](container.svg)
 
-The analytics backend and the observability backend are external systems the product sends telemetry to. The team self-hosts both and does not build them. They are outside the product boundary and the product works with collection off, so they are not containers ([ADR-005](adr/ADR-005.md), [ADR-006](adr/ADR-006.md)).
+The AI provider and the mail server are external services the product calls
+only when they are configured; every core task works without them. The product
+sends no analytics or observability telemetry; [ADR-005](adr/ADR-005.md) and
+[ADR-006](adr/ADR-006.md) were proposed for the legacy catalog, which was
+removed before the handoff.
 
 ### Container Responsibilities
 
 | Container | Responsibilities |
 | --- | --- |
-| `exercise catalog` | Serves the request UI and API; matches requests to prepared exercises; checks workspace readiness; owns in-memory catalog metadata. |
-| `debug workspace` | Serves browser VS Code; runs Python, pytest and the debugger; reads and changes the exercise; owns the editor and debugger session. |
-| `workspace store` | Stores exercise files and editor configuration; preserves edits across restarts; owns persistent learner state, discarded only by an explicit reset. |
+| `website` | Serves every page and form for administrators, professors and students; owns accounts, groups, exercises, assignments and submissions; starts VS Code sessions and submission checks through the Docker API; calls the AI provider to generate exercises and the mail server to send access emails. |
+| `VS Code workspace` | Serves code-server with the Debug GYM extension, one container per open session; runs the sample tests and the debugger; sends test results, submissions and saved projects to the website. |
+| `submission check` | Runs the sample and hidden tests on a submission in a fresh, one-use container with no network and fixed limits, and returns a JUnit report ([ADR-004](adr/ADR-004.md)). |
+| `review worker` | Runs `manage.py review_due_assignments` every 30 seconds; asks the AI provider to review closed assignments once and stores the findings as advice. |
+| `database` | SQLite file holding all product records. |
+| `workspace files` | Server folder holding exercise projects, hidden tests and each session's working copy, bind-mounted into that session's VS Code container. |
 
-The volume is passive storage; the operator's Compose reset recreates it, rather than the store executing a reset itself. The existing volume is not automatically migrated when an image changes.
-
-The current deployment provides one local workspace, not a multi-user service. SSH and invalid-access refusal remain required but unimplemented. Assistance and category browsing are specified future behavior, not capabilities supplied by the boxes in this diagram. [ADR-003](adr/ADR-003.md) records the local-operation boundary.
+The database, the workspace files and the AI key file (`.agent-encryption-key`)
+must be backed up together; [Deployment](../deployment.md) describes the
+procedure. [ADR-001](adr/ADR-001.md) and [ADR-003](adr/ADR-003.md) describe
+the earlier learner-local packaging and remain as historical records.
 
 ## Diagrams And Legends
 
-The container diagram's solid blue boxes are applications, the green cylinder is a data store, the dashed grey boxes are external systems: the browser and the two telemetry backends, which the team self-hosts and does not build, and each arrow names the protocol and exchanged data. C4 containers are not Docker container count.
+In the container diagram, solid blue boxes are applications, green cylinders
+are data stores, and dashed grey boxes are external: the browser, the AI
+provider and the mail server. Each arrow names the protocol and the exchanged
+data. C4 containers are not a count of Docker containers.
 
-The image is [container.svg](container.svg) and its Mermaid source is [container.mmd](container.mmd). Regenerate the image from its source when changing the diagram. The broader vision's context diagram includes intended SSH and AI interactions; it is not a deployment inventory of implemented integrations.
+The image is [container.svg](container.svg) and its Mermaid source is
+[container.mmd](container.mmd), drawn with the ELK layout. Regenerate the image
+from its source when changing the diagram, for example with
+`npx -p @mermaid-js/mermaid-cli@11 mmdc -i container.mmd -o container.svg -b white`,
+then rename the SVG id `my-svg` to `container`.
+The broader vision's context diagram includes intended SSH interactions; it is
+not a deployment inventory of implemented integrations.
 
 ## Architectural Decisions
 

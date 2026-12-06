@@ -9,6 +9,7 @@ from django.db.models import Count
 from django.http import Http404, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
+from django.utils import timezone
 from django.views.decorators.http import require_POST
 from django.views.decorators.cache import never_cache
 from django.views.decorators.debug import sensitive_post_parameters
@@ -18,11 +19,11 @@ from core.models import AgentCredential, Assignment, Bug, StudyGroup, Submission
 from core.permissions import RoleRequiredMixin, professor_required
 from core.agents import AgentError, ask_agent, save_key
 from core.runtime import RuntimeError
-from app.adel_b.bugs.verification import VerificationBusy
+from core.verification import VerificationBusy
 
 from .forms import (
     AssignmentForm, CatalogAssignmentForm, DeadlineForm, ExerciseDetailsForm, ExerciseForm,
-    GenerateForm, KeyForm, accessible_bugs,
+    GenerateForm, GradeForm, KeyForm, accessible_bugs,
 )
 from .agent_tasks import generate
 from .assignments import assign_exercise
@@ -176,6 +177,36 @@ def result_rows(assignment, group):
     ]
 
 
+@professor_required
+def grade_submission(request, group_pk, pk, submission_pk):
+    group = owned_group(request.user, group_pk)
+    assignment = owned_assignment(request.user, group, pk)
+    if not assignment.results_visible:
+        return HttpResponse("Grading opens after the deadline or manual closure.", status=403)
+    if assignment.is_withdrawn:
+        return HttpResponse("Withdrawn assignments are a read-only archive.", status=403)
+    # Only the counted submission shown in the results table can be graded.
+    row = next((
+        row for row in result_rows(assignment, group)
+        if row["submission"] is not None and row["submission"].pk == submission_pk
+    ), None)
+    if row is None:
+        raise Http404("No counted submission to grade.")
+    submission = row["submission"]
+    form = GradeForm(request.POST if request.method == "POST" else None, instance=submission)
+    if request.method == "POST" and form.is_valid():
+        submission = form.save(commit=False)
+        submission.status = Submission.Status.GRADED
+        submission.graded_at = timezone.now()
+        submission.save(update_fields=("grade", "feedback", "status", "graded_at"))
+        messages.success(request, f"Grade saved for {row['student'].name}.")
+        return redirect("professor:assignment", group_pk=group.pk, pk=assignment.pk)
+    return render(request, "professor/submission_grade.html", {
+        "assignment": assignment, "group": group, "student": row["student"],
+        "submission": submission, "form": form,
+    })
+
+
 def csv_value(value):
     text = str(value)
     # Names and emails are untrusted spreadsheet input.
@@ -193,7 +224,7 @@ def export_results(request, group_pk, pk):
     response["Cache-Control"] = "no-store"
     response.write("\ufeff")
     writer = csv.writer(response)
-    writer.writerow(("Name", "Email", "Tests passed", "Tests total", "Verification", "Suspicion review", "Review notes"))
+    writer.writerow(("Name", "Email", "Tests passed", "Tests total", "Verification", "Suspicion review", "Review notes", "Grade"))
     for row in result_rows(assignment, group):
         submission = row["submission"]
         review = row["review"]
@@ -205,6 +236,7 @@ def export_results(request, group_pk, pk):
             "Verified" if checked else "Awaiting verification" if submission else "No submission",
             review.suspicion_status if review and review.reviewed_at else "Not checked",
             csv_value(review.suspicion_reason) if review else "",
+            submission.grade if submission is not None and submission.grade is not None else "",
         ))
     return response
 

@@ -32,6 +32,8 @@ as the first element and a list containing only zeros.
 5. Fix the zero-counting behavior and resubmit: backend results become **5/5**.
 6. As professor, close the assignment and confirm the dialog to unlock results
    and CSV. Without a deadline, results stay hidden until manual closure.
+7. Press **Grade** next to the student's result, save a grade and feedback, and
+   export the CSV: its Grade column carries the saved value.
 
 The local rehearsal retains an open demonstration assignment with two synthetic
 students: one attempt at 3/5 and one at 5/5. A third student has no attempt.

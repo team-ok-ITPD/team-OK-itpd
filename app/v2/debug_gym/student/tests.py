@@ -18,7 +18,7 @@ from core.models import Assignment, Bug, StudyGroup, Submission, User, Workspace
 from student import ai, ide
 from student.ide import IdeError
 from student.models import IdeToken
-from app.adel_b.bugs.verification import VerificationBusy
+from core.verification import VerificationBusy
 from core.runtime import RuntimeError as VerificationError
 
 PASSWORD = "debug-gym-pass"

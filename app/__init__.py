@@ -1,1 +1,0 @@
-"""Debug GYM exercise catalog."""

@@ -1,24 +1,36 @@
+---
+config:
+  layout: elk
+---
 flowchart LR
-  browser["Learner browser<br/>(current web browser)"]
+  browser["Browser<br/>(administrator, professor or student)"]
   subgraph product["Debug GYM"]
-    catalog["exercise catalog<br/>(Python 3 HTTP application)"]
-    workspace["debug workspace<br/>(code-server, Python 3, pytest)"]
-    store[("workspace store<br/>(Docker named volume)")]
+    website["website<br/>(Django 5.2, Python)"]
+    vscode["VS Code workspace<br/>(code-server and Debug GYM extension,<br/>one container per session)"]
+    check["submission check<br/>(one-use container, no network)"]
+    files[("workspace files<br/>(server folder)")]
+    database[("database<br/>(SQLite file)")]
+    worker["review worker<br/>(Django management command)"]
   end
+  ai["AI provider<br/>(OpenAI or OpenRouter API)"]
+  mail["mail server<br/>(Gmail SMTP)"]
 
-  analytics["analytics backend<br/>(self-hosted, not built by the team)"]
-  observability["observability backend<br/>(self-hosted, not built by the team)"]
-
-  browser -->|"HTTP: request text and exercise response"| catalog
-  catalog -->|"HTTP: health request and workspace URL"| workspace
-  browser -->|"HTTP/WebSocket: VS Code UI and commands"| workspace
-  workspace <-->|"filesystem: exercise files and editor configuration"| store
-  catalog -->|"HTTPS: analytics events"| analytics
-  catalog -->|"HTTP: metrics scrape and JSON request logs"| observability
+  browser -->|"HTTP: pages, forms, CSV export"| website
+  browser -->|"HTTP/WebSocket: VS Code UI"| vscode
+  vscode -->|"HTTP JSON: results, submissions"| website
+  website -->|"Docker API: starts the session's VS Code"| vscode
+  website -->|"Docker API: tests in, JUnit report out"| check
+  website -->|"filesystem: project folders"| files
+  vscode <-->|"bind mount: session folder"| files
+  website <-->|"SQL: accounts, exercises, submissions"| database
+  worker <-->|"SQL: due assignments, review findings"| database
+  ai <-->|"HTTPS: exercise generation"| website
+  ai <-->|"HTTPS: submission review"| worker
+  mail <-->|"SMTP: access emails"| website
 
   classDef application fill:#dbeafe,stroke:#1d4ed8,color:#172554
   classDef datastore fill:#dcfce7,stroke:#15803d,color:#052e16
   classDef external fill:#f8fafc,stroke:#64748b,stroke-dasharray:5 5,color:#0f172a
-  class catalog,workspace application
-  class store datastore
-  class browser,analytics,observability external
+  class website,worker,vscode,check application
+  class database,files datastore
+  class browser,ai,mail external
