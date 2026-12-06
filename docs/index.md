@@ -17,7 +17,6 @@ students cannot change. Administrators manage the accounts and groups.</p>
 [Set it up](setup.md){ .md-button .md-button--primary }
 [See the features](features.md){ .md-button }
 
-![A student fixing an exercise in browser VS Code](images/student-vscode.png)
 
 </div>
 
