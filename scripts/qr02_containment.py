@@ -6,10 +6,10 @@ Runs hostile and honest submissions with the container settings of
 
 Keep `CONTAINER_LIMITS` in sync with `verify()` when its settings change.
 
-Usage, from the repository root with Docker running and the IDE image built:
+Usage, from the repository root with Docker running, the IDE image built
+(`docker build -t debug-gym-v2-ide app/v2/ide`) and the v2 requirements installed:
 
-    app/v2/venv/bin/python scripts/qr02_containment.py \
-        --image debug-gym-ide --out qr02-results.json
+    python scripts/qr02_containment.py --out qr02-results.json
 
 This is a scripted check on one Docker host. It does not exercise the
 browser VS Code workspace containers or a multi-user deployment.
@@ -24,11 +24,11 @@ import threading
 import time
 from pathlib import Path
 
-REPO = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(REPO))
+V2_APP = Path(__file__).resolve().parents[1] / "app" / "v2" / "debug_gym"
+sys.path.insert(0, str(V2_APP))
 
 import docker  # noqa: E402
-from app.adel_b.bugs.verification import VerificationBusy, VerificationGate  # noqa: E402
+from core.verification import VerificationBusy, VerificationGate  # noqa: E402
 
 # Mirrors core/runtime.py verify().
 CONTAINER_LIMITS = dict(
@@ -146,7 +146,7 @@ def load(client, image, runaways, students, runaway_code):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--image", default="debug-gym-ide")
+    parser.add_argument("--image", default="debug-gym-v2-ide")
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
     client = docker.from_env()

@@ -31,95 +31,8 @@ VENV_DIR = PROJECT_DIR / ".venv"
 REQUIREMENTS = PROJECT_DIR / "requirements.txt"
 STAMP = VENV_DIR / ".requirements.sha256"
 MIN_PYTHON = (3, 10)  # Django 5.2 needs Python 3.10 or newer
-DEMO_PASSWORD = "debug-gym-pass"
-
-# Runs inside the project through `manage.py shell -c`; safe to repeat.
-DEMO_SEED = f'''
-from datetime import timedelta
-
-from django.utils import timezone
-
-from core.models import Assignment, Bug, StudyGroup, User
-
-PASSWORD = "{DEMO_PASSWORD}"
-
-OFF_BY_ONE_TESTS = (
-    "from main import total\\n\\n\\n"
-    "def test_sums_all_items():\\n    assert total([1, 2, 3]) == 6\\n\\n\\n"
-    "def test_single_item():\\n    assert total([5]) == 5\\n\\n\\n"
-    "def test_empty_list():\\n    assert total([]) == 0\\n"
-)
-MUTABLE_DEFAULT_TESTS = (
-    "from main import add\\n\\n\\n"
-    "def test_calls_without_items_get_fresh_lists():\\n"
-    "    assert add('first') == ['first']\\n"
-    "    assert add('second') == ['second']\\n\\n\\n"
-    "def test_given_list_is_updated():\\n"
-    "    items = ['first']\\n"
-    "    result = add('second', items)\\n"
-    "    assert result == ['first', 'second']\\n"
-    "    assert result is items\\n"
-)
-
-
-def account(email, name, role):
-    user = User.objects.filter(email__iexact=email).first()
-    if user is None:
-        user = User.objects.create_user(email, name, PASSWORD, role=role)
-    return user
-
-
-admin = account("admin@example.com", "Demo Admin", User.Role.ADMIN)
-prof = account("prof@example.com", "Demo Professor", User.Role.PROFESSOR)
-ali = account("ali@example.com", "Ali", User.Role.STUDENT)
-omar = account("omar@example.com", "Omar", User.Role.STUDENT)
-
-group, _ = StudyGroup.objects.get_or_create(name="Demo Group", defaults={{"professor": prof}})
-group.students.add(ali, omar)
-
-private_bug, _ = Bug.objects.get_or_create(
-    title="Off by one",
-    defaults=dict(
-        description="The loop skips the last item. Fix it so every item is processed.",
-        buggy_code="def total(xs):\\n    t = 0\\n    for i in range(len(xs) - 1):\\n        t += xs[i]\\n    return t\\n",
-        language="python",
-        difficulty=Bug.Difficulty.EASY,
-        visibility=Bug.Visibility.PRIVATE,
-        created_by=prof,
-        tests_code=OFF_BY_ONE_TESTS,
-    ),
-)
-if not private_bug.tests_code.strip():
-    private_bug.tests_code = OFF_BY_ONE_TESTS
-    private_bug.save(update_fields=["tests_code"])
-mutable_bug, _ = Bug.objects.get_or_create(
-    title="Mutable default argument",
-    defaults=dict(
-        description="Calls share one list. Make each call start with its own empty list.",
-        buggy_code="def add(x, items=[]):\\n    items.append(x)\\n    return items\\n",
-        language="python",
-        difficulty=Bug.Difficulty.MEDIUM,
-        visibility=Bug.Visibility.PUBLIC,
-        created_by=prof,
-        tests_code=MUTABLE_DEFAULT_TESTS,
-    ),
-)
-if not mutable_bug.tests_code.strip():
-    mutable_bug.tests_code = MUTABLE_DEFAULT_TESTS
-    mutable_bug.save(update_fields=["tests_code"])
-
-assignment, created = Assignment.objects.get_or_create(
-    title="Demo assignment: off by one",
-    defaults=dict(
-        bug=private_bug,
-        professor=prof,
-        instructions="Find the bug and submit your fix.",
-        deadline=timezone.now() + timedelta(days=7),
-    ),
-)
-assignment.groups.add(group)
-print("Demo data ready.")
-'''
+# `manage.py seed_demo` owns the demo data; the login page's quick sign-in buttons use it.
+DEMO_DOMAIN = "@demo.debuggym.test"
 
 
 def say(message: str = "") -> None:
@@ -166,6 +79,19 @@ def ensure_requirements(python: Path) -> None:
     if result.returncode != 0:
         fail("pip could not install the dependencies. Check your network and retry.")
     STAMP.write_text(digest)
+
+
+def shell_answer(python: Path, code: str) -> str | None:
+    """Run code in `manage.py shell` and return its last printed line, or None on failure.
+
+    Django 5.2's shell prints an "objects imported automatically" line first, so only
+    the last line is the answer."""
+    result = subprocess.run(
+        [str(python), "manage.py", "shell", "-c", code],
+        cwd=PROJECT_DIR, capture_output=True, text=True,
+    )
+    lines = result.stdout.strip().splitlines()
+    return lines[-1].strip() if result.returncode == 0 and lines else None
 
 
 def manage(python: Path, *args: str, check: bool = True) -> int:
@@ -219,19 +145,16 @@ def main() -> int:
     if args.demo:
         if os.environ.get("DJANGO_DEBUG", "1") != "1":
             fail("--demo only runs with DJANGO_DEBUG=1 because it creates accounts with a known password.")
-        manage(python, "shell", "-c", DEMO_SEED)
-        say(f"\nDemo accounts (password: {DEMO_PASSWORD})")
-        say("  admin@example.com   admin")
-        say("  prof@example.com    professor")
-        say("  ali@example.com     student")
-        say("  omar@example.com    student")
-    else:
-        count = subprocess.run(
-            [str(python), "manage.py", "shell", "-c",
-             "from core.models import User; print(User.objects.count())"],
-            cwd=PROJECT_DIR, capture_output=True, text=True,
+        exists = shell_answer(
+            python, f"from core.models import User; print(User.objects.filter(email__endswith='{DEMO_DOMAIN}').exists())"
         )
-        if count.returncode == 0 and count.stdout.strip() == "0":
+        if exists == "True":
+            say("\nDemo data already exists; keeping it. Use the sign-in buttons on the login page.")
+            say("  To start over: python manage.py seed_demo --reset   (from the activated .venv)")
+        else:
+            manage(python, "seed_demo")
+    else:
+        if shell_answer(python, "from core.models import User; print(User.objects.count())") == "0":
             say("\nNo accounts exist yet. Re-run with --demo, or create an admin with:")
             say("  python manage.py createsuperuser   (from the activated .venv)")
 
