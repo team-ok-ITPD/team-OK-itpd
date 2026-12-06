@@ -302,7 +302,7 @@ def ide_submit(request):
         if blocked:
             return JsonResponse({"error": blocked}, status=403)
     elif not practice_bugs_qs(student).filter(pk=bug.pk).exists():
-        return JsonResponse({"error": "You no longer have access to this bug."}, status=403)
+        return JsonResponse({"error": "You no longer have access to this exercise."}, status=403)
 
     try:
         payload = json.loads(request.body or b"{}")
@@ -330,7 +330,7 @@ def ide_submit(request):
         current = Bug.objects.select_for_update().get(pk=bug.pk)
         if current.revision != revision:
             return JsonResponse(
-                {"error": "The bug changed while the tests ran. Open it again from the website."}, status=409
+                {"error": "The exercise changed while the tests ran. Open it again from the website."}, status=409
             )
         if assignment is not None:
             locked = Assignment.objects.select_for_update().get(pk=assignment.pk)
@@ -346,7 +346,7 @@ def ide_submit(request):
                     status=403,
                 )
         elif not practice_bugs_qs(student).filter(pk=current.pk).exists():
-            return JsonResponse({"error": "You no longer have access to this bug."}, status=403)
+            return JsonResponse({"error": "You no longer have access to this exercise."}, status=403)
         Submission.objects.create(
             student=student, bug=current, assignment=assignment, submitted_code=code,
             tests_passed=passed, tests_total=total,
@@ -440,11 +440,11 @@ def bug_copy(request, pk):
     """
     original = get_object_or_404(Bug, pk=pk, visibility=Bug.Visibility.PUBLIC)
     if original.created_by_id == request.user.pk:
-        messages.info(request, "This bug is already yours.")
+        messages.info(request, "This exercise is already yours.")
         return redirect("student:practice_workspace", pk=original.pk)
     copy = Bug.objects.filter(copied_from=original, created_by=request.user).order_by("-pk").first()
     if copy is not None:
-        messages.info(request, "You already have a copy of this bug. Here it is.")
+        messages.info(request, "You already have a copy of this exercise. Here it is.")
         return redirect("student:practice_workspace", pk=copy.pk)
     copy = Bug.objects.create(
         title=original.title,
@@ -552,7 +552,7 @@ def bug_edit(request, pk):
     form = StudentBugForm(request.POST or None, instance=bug)
     if request.method == "POST" and form.is_valid():
         form.save()
-        messages.success(request, "Bug updated.")
+        messages.success(request, "Exercise updated.")
         return redirect("student:practice_workspace", pk=bug.pk)
     return render(request, "student/bug_form.html", {"form": form, "bug": bug})
 
@@ -568,7 +568,7 @@ def bug_delete(request, pk):
     if request.method == "POST":
         title = bug.title
         bug.delete()  # its practice attempts are deleted with it
-        messages.success(request, f"Bug \"{title}\" deleted.")
+        messages.success(request, f"Exercise \"{title}\" deleted.")
         return redirect("student:my_workspace")
     return render(
         request,

@@ -11,7 +11,7 @@
     <a class="button ghost" href="{% url 'student:assignments_list' %}">All assignments</a>
     {% if assignment.is_open and assignment.my_status != "graded" %}
       <a class="button brand" href="{% url 'student:assignment_workspace' assignment.pk %}">
-        {% if assignment.my_submission %}Edit my fix{% else %}Solve this bug{% endif %}
+        {% if assignment.my_submission %}Edit my fix{% else %}Solve this exercise{% endif %}
       </a>
     {% elif assignment.my_submission %}
       <a class="button secondary" href="{% url 'student:assignment_workspace' assignment.pk %}">View my code</a>

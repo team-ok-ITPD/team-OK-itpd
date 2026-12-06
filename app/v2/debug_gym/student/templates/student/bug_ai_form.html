@@ -6,14 +6,14 @@
 {% block content %}
 <header class="page-header">
   <div>
-    <p class="eyebrow">Student / Create a bug / With AI</p>
-    <h1>Create a bug with AI</h1>
+    <p class="eyebrow">Student / New exercise / With AI</p>
+    <h1>Create an exercise with AI</h1>
   </div>
   <a class="button ghost" href="{% url 'student:bug_new' %}">Back</a>
 </header>
 <p class="lede">
   Describe what the bug should be about and the AI writes the exercise for you.
-  Want something ready-made instead? <a href="{% url 'student:public_bugs' %}">Pick one of the public bugs.</a>
+  Want something ready-made instead? <a href="{% url 'student:public_bugs' %}">Pick one from the exercise library.</a>
 </p>
 
 <form class="card form student-bug-form" method="post" novalidate data-busy-form>
@@ -45,7 +45,7 @@
     {% include "student/includes/field.html" with field=form.difficulty %}
   </div>
 
-  <p class="field-hint">Only you will see this bug.</p>
+  <p class="field-hint">Only you will see this exercise.</p>
 
   </section>
 
@@ -55,7 +55,7 @@
 
   <div class="row form-actions">
     <small class="text-subtle">The AI can take up to a minute.</small>
-    <button class="button brand" type="submit" data-busy-label="Generating…">Generate bug</button>
+    <button class="button brand" type="submit" data-busy-label="Generating…">Generate exercise</button>
   </div>
 </form>
 {% endblock %}

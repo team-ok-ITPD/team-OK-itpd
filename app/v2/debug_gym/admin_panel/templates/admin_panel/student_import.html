@@ -4,7 +4,6 @@
 {% block content %}
 <div class="stack">
 <header class="page-header"><h1>Import students</h1><a class="button ghost" href="{% url 'admin_panel:students' %}">Back to students</a></header>
-{% include "admin_panel/components/navigation.html" %}
 <section class="card">
   <h2 class="card-title">CSV format</h2>
   <p>UTF-8, comma-separated, at most 1 MB / 5000 rows. Required headers: name,email. Optional: is_active,course,teacher_email. One row per student/group; repeat identical account data for multiple groups.</p>

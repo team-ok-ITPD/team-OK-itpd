@@ -8,18 +8,17 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap">
-    <link rel="stylesheet" href="{% static 'css/main.css' %}?v=admin-selection-5">
+    <link rel="stylesheet" href="{% static 'css/main.css' %}?v=app-shell-1">
     {% block head %}{% endblock %}
   </head>
   <body class="{% block body_class %}{% endblock %}">
     {% block body %}
-      {% include "components/navbar.html" %}
-      {% if request.user.is_professor %}<div class="teaching-shell">{% include "professor/navigation.html" %}{% elif request.user.is_student %}<div class="student-shell">{% include "student/navigation.html" %}{% endif %}
-      <main class="container{% if request.user.is_professor %} teaching-main{% elif request.user.is_student %} student-main{% endif %}">
+      {% if request.user.is_authenticated %}<div class="app-shell">{% include "components/sidebar.html" %}{% endif %}
+      <main class="{% if request.user.is_authenticated %}app-main{% if request.user.is_professor %} teaching-main{% endif %}{% else %}container{% endif %}">
         {% include "components/messages.html" %}
         {% block content %}{% endblock %}
       </main>
-      {% if request.user.is_professor or request.user.is_student %}</div>{% endif %}
+      {% if request.user.is_authenticated %}</div>{% endif %}
     {% endblock %}
     <dialog class="action-confirmation" id="action-confirmation" aria-labelledby="action-confirmation-title" aria-describedby="action-confirmation-description">
       <form method="dialog">
@@ -32,7 +31,7 @@
         </div>
       </form>
     </dialog>
-    <script src="{% static 'js/main.js' %}?v=admin-membership-cards-9" defer></script>
+    <script src="{% static 'js/main.js' %}?v=app-shell-1" defer></script>
     <script src="{% static 'js/workspace-launch.js' %}" defer></script>
   </body>
 </html>

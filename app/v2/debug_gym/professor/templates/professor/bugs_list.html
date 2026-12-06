@@ -1,13 +1,13 @@
 <!-- [Professor Dev] Public bugs plus the professor's private bugs -->
 {% extends "base.html" %}
-{% block title %}Exercise catalog · Debug Gym{% endblock %}
+{% block title %}Exercise library · Debug Gym{% endblock %}
 {% block content %}
 {% load static %}
 <script src="{% static 'js/professor-catalog.js' %}" defer></script>
-<header class="page-header"><div><p class="eyebrow">Professor</p><h1>Exercise catalog</h1></div>
+<header class="page-header"><div><p class="eyebrow">Professor / Exercises</p><h1>Exercise library</h1></div>
 <a class="button primary" href="{% url 'professor:create' %}">Create exercise</a></header>
 <p class="lede">A library of your teaching work, alongside exercises shared by the community.</p>
-<p class="alert info"><strong>Private exercises</strong> are hidden from other authors and the public catalog. Students can access them only through assignments to their groups.</p>
+<p class="alert info"><strong>Private exercises</strong> are hidden from other authors and the public library. Students can access them only through assignments to their groups.</p>
 <form id="catalog-filters" class="card form row catalog-filters" method="get">
   <label class="field">Search titles<input type="search" name="q" value="{{ query }}"></label>
   <label class="field">Availability<select name="visibility">
@@ -21,6 +21,6 @@
   {% if group %}<input type="hidden" name="group" value="{{ group.pk }}">{% endif %}
 </form>
 <div id="catalog-results" aria-live="polite">{% include "professor/catalog_cards.html" %}</div>
-<p id="catalog-filter-error" role="alert" hidden>Could not update the catalog. Please try again.</p>
+<p id="catalog-filter-error" role="alert" hidden>Could not update the library. Please try again.</p>
 
 {% endblock %}

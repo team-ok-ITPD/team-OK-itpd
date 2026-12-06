@@ -114,7 +114,7 @@
         <ol class="vscode-steps">
           <li>Open your own VS Code. The bug is in <code>{{ code_file }}</code>{% if latest %}, starting from your last submission{% endif %}.</li>
           {% if has_tests %}
-            <li>Click <strong>Test</strong> in the status bar to run the bug's tests, and use the debugger to find the mistake.</li>
+            <li>Click <strong>Test</strong> in the status bar to run the exercise's tests, and use the debugger to find the mistake.</li>
           {% else %}
             <li>Use the debugger to find the mistake. {% if bug.language|lower == "python" %}This bug has no tests yet.{% else %}Tests run for Python bugs only.{% endif %}</li>
           {% endif %}

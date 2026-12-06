@@ -2,7 +2,7 @@
 {% if bugs %}
   <section class="card table-card">
     <table class="table">
-      <thead><tr><th>Bug</th><th>Language</th><th>Difficulty</th><th>My attempts</th><th></th></tr></thead>
+      <thead><tr><th>Exercise</th><th>Language</th><th>Difficulty</th><th>My attempts</th><th></th></tr></thead>
       <tbody>
         {% for bug in bugs %}
           <tr>
@@ -43,10 +43,10 @@
     </table>
   </section>
 {% elif filtered %}
-  <div class="empty"><strong>No bugs match these filters.</strong><span>Try another language or difficulty, or clear the search.</span></div>
+  <div class="empty"><strong>No exercises match these filters.</strong><span>Try another language or difficulty, or clear the search.</span></div>
 {% else %}
   <div class="empty">
-    <strong>No practice bugs yet.</strong>
+    <strong>No exercises in the library yet.</strong>
     <span>Bugs appear here when a professor publishes one, or <a href="{% url 'student:bug_create' %}">generate one with AI</a>.</span>
   </div>
 {% endif %}

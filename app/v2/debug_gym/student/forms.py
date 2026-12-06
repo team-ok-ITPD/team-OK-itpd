@@ -129,7 +129,7 @@ class AIBugForm(forms.Form):
         help_text="The key is stored encrypted and is never shown again. Untick to forget it.",
     )
     prompt = forms.CharField(
-        label="What should the bug be about?",
+        label="What should the exercise be about?",
         max_length=1000,
         widget=forms.Textarea(attrs={"rows": 4, "placeholder": "e.g. a function that finds the second largest number in a list"}),
     )

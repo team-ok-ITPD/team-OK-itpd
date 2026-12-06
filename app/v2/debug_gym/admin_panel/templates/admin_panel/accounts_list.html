@@ -10,7 +10,6 @@
     <a class="button primary" href="{% url create_url_name %}">Create {{ account_label|lower }}</a>
   </div>
 </header>
-{% include "admin_panel/components/navigation.html" %}
 {% if is_student_list %}
 <div class="card admin-student-toolbar" role="region" aria-label="Student filters and bulk actions">
 <form class="admin-toolbar-filters" method="get" aria-label="Account filters">

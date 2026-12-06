@@ -1,11 +1,11 @@
 <!-- [Student Dev] Form for a student to create or edit their own practice bug -->
 {% extends "base.html" %}
-{% block title %}{% if bug %}Edit {{ bug.title }}{% else %}New practice bug{% endif %} · Debug Gym{% endblock %}
+{% block title %}{% if bug %}Edit {{ bug.title }}{% else %}New exercise{% endif %} · Debug Gym{% endblock %}
 {% block content %}
 <header class="page-header">
   <div>
     <p class="eyebrow">Student / Practice / {% if bug %}Edit bug{% else %}New bug{% endif %}</p>
-    <h1>{% if bug %}Edit "{{ bug.title }}"{% else %}Create a practice bug{% endif %}</h1>
+    <h1>{% if bug %}Edit "{{ bug.title }}"{% else %}Create an exercise{% endif %}</h1>
   </div>
   <a class="button ghost" href="{% if bug %}{% url 'student:practice_workspace' bug.pk %}{% else %}{% url 'student:public_bugs' %}{% endif %}">Cancel</a>
 </header>
@@ -30,7 +30,7 @@
   <div class="row form-actions">
     <button class="button primary" type="submit">{% if bug %}Save changes{% else %}Create bug{% endif %}</button>
     {% if bug %}
-      <a class="button danger" href="{% url 'student:bug_delete' bug.pk %}">Delete bug</a>
+      <a class="button danger" href="{% url 'student:bug_delete' bug.pk %}">Delete exercise</a>
     {% endif %}
   </div>
 </form>

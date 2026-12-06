@@ -620,7 +620,7 @@ class PracticeTests(StudentTestCase):
         self.assertEqual(self.titles("?q=description&language=python&difficulty=hard"), [])
         self.assertEqual(self.titles("?difficulty=bogus"), ["Dart null", "Public loop"])
         response = self.client.get(self.list_url + "?q=nothing-matches")
-        self.assertContains(response, "No bugs match these filters.")
+        self.assertContains(response, "No exercises match these filters.")
 
     def test_language_options_are_case_insensitive_and_unique(self):
         self.make_bug("Another dart", language="dart")
@@ -1063,35 +1063,37 @@ class AIClientTests(AIKeyFileMixin, TestCase):
 
 
 class StudentNavigationTests(StudentTestCase):
-    """The sidebar on student pages and the "Create a bug" choice page."""
+    """The shared sidebar on student pages and the "New exercise" choice page."""
 
     def page(self, name, *args):
         self.client.force_login(self.student)
         return self.client.get(reverse(f"student:{name}", args=args))
 
     def test_sidebar_on_every_student_page_with_active_link(self):
-        for name, label in (("dashboard", "Dashboard"), ("assignments_list", "My assignments"),
-                            ("public_bugs", "Practice bugs"), ("bug_new", "Create a bug"),
-                            ("results", "My results")):
+        for name, label in (("dashboard", "Dashboard"), ("assignments_list", "Assignments"),
+                            ("public_bugs", "Exercise library"), ("bug_new", "New exercise"),
+                            ("results", "Results")):
             response = self.page(name)
             html = response.content.decode()
-            self.assertIn('class="student-nav"', html)
-            nav = html[html.index('class="student-nav"'):html.index("</nav>", html.index('class="student-nav"'))]
+            self.assertIn('class="app-nav"', html)
+            nav = html[html.index('class="app-nav"'):html.index("</nav>", html.index('class="app-nav"'))]
             self.assertEqual(nav.count('aria-current="page"'), 1, name)
-            self.assertIn(label, nav.split('aria-current="page"')[1][:400])
+            self.assertIn(label, nav.split('aria-current="page"')[1][:600])
 
     def test_todo_count_badge(self):
         self.assignment("Open one")
         self.assignment("Another")
         self.assertContains(self.page("dashboard"), 'title="Assignments to do">2<')
 
-    def test_other_roles_do_not_get_the_student_sidebar(self):
+    def test_other_roles_do_not_get_the_student_links(self):
         self.client.force_login(self.prof)
-        self.assertNotContains(self.client.get(reverse("professor:dashboard")), 'class="student-nav"')
+        response = self.client.get(reverse("professor:dashboard"))
+        self.assertContains(response, 'class="app-nav"')
+        self.assertNotContains(response, reverse("student:public_bugs"))
 
     def test_create_a_bug_offers_both_ways(self):
         response = self.page("bug_new")
-        self.assertContains(response, "Choose from public bugs")
+        self.assertContains(response, "Choose from the exercise library")
         self.assertContains(response, reverse("student:public_bugs"))
         self.assertContains(response, "Create with AI")
         self.assertContains(response, reverse("student:bug_create"))

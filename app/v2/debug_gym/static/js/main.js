@@ -416,3 +416,9 @@ document.addEventListener("submit", (event) => {
   confirmationDialog.returnValue = "";
   confirmationDialog.showModal();
 });
+
+// On narrow screens the sidebar is a sideways strip: keep the current page visible in it.
+const activeNavLink = document.querySelector(".app-nav .is-active");
+if (activeNavLink && activeNavLink.parentElement.scrollWidth > activeNavLink.parentElement.clientWidth) {
+  activeNavLink.scrollIntoView({ block: "nearest", inline: "center" });
+}

@@ -4,7 +4,6 @@
 {% block content %}
 <div class="stack">
 <header class="page-header"><div><p class="eyebrow">Administration / Groups</p><h1>{% if object %}Edit{% else %}Create{% endif %} group</h1></div></header>
-{% include "admin_panel/components/navigation.html" %}
 <p class="lede">Set group details and choose a teacher.</p>
 <form method="post" class="card form">
   {% csrf_token %}

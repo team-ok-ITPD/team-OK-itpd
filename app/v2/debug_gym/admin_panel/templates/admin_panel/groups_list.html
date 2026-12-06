@@ -3,7 +3,6 @@
 {% block title %}Teaching groups · Debug Gym{% endblock %}
 {% block content %}
 <header class="page-header"><div><p class="eyebrow">Administration</p><h1>Teaching groups</h1></div><a class="button primary" href="{% url 'admin_panel:group-create' %}">Create group</a></header>
-{% include "admin_panel/components/navigation.html" %}
 <p class="lede">Create and edit groups and their teachers. Manage student membership on the Students page.</p>
 <form class="row admin-search" method="get"><label class="field search-field"><input aria-label="Search groups" name="q" value="{{ query }}" placeholder="Group, course or teacher"></label><button class="button secondary" type="submit">Search</button>{% if query %}<a class="button ghost" href="{% url 'admin_panel:groups' %}">Clear</a>{% endif %}</form>
 {% if groups %}
