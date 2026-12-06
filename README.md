@@ -66,7 +66,8 @@ own dashboard.
 - Keep **visible sample tests** (students see them) apart from **hidden tests**
   (they run only on the server).
 - Assign an exercise to a group with an optional deadline, close it early, see
-  each student's result and **export the results as CSV**.
+  each student's result, **grade** each counted submission with feedback, and
+  **export the results and grades as CSV**.
 - Get an optional AI review after the deadline that flags suspicious
   submissions. Its findings are advice only.
 
@@ -250,7 +251,7 @@ request, and also builds the image and starts VS Code and the website.
 ├── app/v2/ide/         # the VS Code image and the Debug GYM extension
 ├── docs/               # requirements, architecture, decisions, guides
 ├── reports/            # weekly course reports and evidence (weeks 1–10)
-├── scripts/            # documentation and telemetry helpers
+├── scripts/            # documentation and QR-02 evidence helpers
 └── .github/            # CI workflows, issue forms, Dependabot
 ```
 
@@ -282,8 +283,8 @@ Weekly reports:
 
 ## Known limits
 
-- **Grading:** grades and feedback are set in the Django admin
-  (`/django-admin/`) for now; there is no professor grading page yet.
+- **Grading:** Debug GYM stores the grade a professor enters; it does not
+  calculate grades from test results.
 - **One server:** SQLite and Docker on the same machine. There is no setup yet
   for several servers.
 - **No telemetry:** v2 does not collect usage analytics or send monitoring data.

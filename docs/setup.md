@@ -142,11 +142,13 @@ read.
 
 The database is `db.sqlite3` in `app/v2/debug_gym/`. Git ignores it.
 
-## Grades and the Django admin
+## Grades
 
-Grades and feedback are set in the Django admin at `/django-admin/` with an
-administrator account; there is no professor grading page yet. Students see a
-grade and feedback on their assignment and results pages once they are saved.
+After an assignment's deadline or closure, the professor opens it, presses
+**Grade** next to a student's counted submission and saves a grade and optional
+feedback. The grade appears in the results table and in the CSV export, and
+the student sees the grade and feedback on their results page. An administrator
+can also correct a grade in the Django admin at `/django-admin/`.
 
 ## Local VS Code (prototype)
 

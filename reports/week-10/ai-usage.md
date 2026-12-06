@@ -15,7 +15,20 @@ architecture, configuration, AGENTS.md and changelog text. Requirement records
 for removed capabilities received dated notes only; their wording and status
 are unchanged.
 
-**How it was checked:** the v2 Django and Node tests passed locally; the
+After the user reported the Customer's acceptance at the 4 December demo day
+and named the team's roles, the agent created issues
+[#235](https://github.com/team-ok-ITPD/team-OK-itpd/issues/235) and
+[#236](https://github.com/team-ok-ITPD/team-OK-itpd/issues/236) at the user's
+request, added the professor grading page and the CSV Grade column with tests,
+removed three scripts of the removed catalog, and drafted `handoff.md`, this
+week's final report, the Sprint 10 and REL-10 entries, the UAT Sprint 10 rows
+and the 1.0.0 changelog section. The acceptance is recorded as reported by the
+team; the agent did not write a Customer decision, a reflection or a
+retrospective.
+
+**How it was checked:** the v2 Django and Node tests passed locally,
+including new grading tests, and the grading page was tried in a browser on a
+scratch copy with demo data; the
 opt-in Docker runtime test passed against the rebuilt `debug-gym-v2-ide`
 image; a browser run covered professor and student flows with demo data; the
 quick start was repeated from a fresh clone; and a QR-02 re-run matched the
@@ -27,9 +40,9 @@ the quick start from a fresh clone exposed that `run.py` misread Django 5.2's
 shell output, which was then fixed.
 
 **What did not / not verified:** the new GitHub Actions workflow has not run
-yet, nothing was deployed to the university VM, and no Customer acceptance,
-handoff result or threshold verdict is claimed. Missing Assignment 10 items
-were reported to the team rather than written by the agent.
+yet, nothing was deployed to the university VM, and no UAT run or threshold
+verdict is claimed. The reflection, retrospective and Customer decision entry
+are left to the team.
 
 ## 2026-12-04–05 deployed Gmail configuration and handoff preparation
 

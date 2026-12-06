@@ -112,8 +112,8 @@ machine:
 2. A professor assigns an exercise to a test group.
 3. A test student opens it in browser VS Code, runs **Test**, fixes the code
    and presses **Submit**; the server check reports every test passed.
-4. The professor closes the assignment and the result appears in the results
-   table and its CSV export.
+4. The professor closes the assignment, the result appears in the results
+   table, and a grade saved with **Grade** appears in the CSV export.
 5. Record the release tag, commit, date and checks without the real address.
 
 A release is deployable only when the complete task succeeds. A failed Customer

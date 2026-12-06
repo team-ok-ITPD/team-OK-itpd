@@ -1,1 +1,25 @@
 <!-- [Professor Dev] Review a submitted solution, give grade and feedback -->
+{% extends "base.html" %}
+{% block title %}Grade {{ student.name }} · Debug Gym{% endblock %}
+{% block content %}
+<header class="page-header"><div><p class="eyebrow">{{ group }} · {{ assignment.title }}</p><h1>Grade {{ student.name }}</h1></div>
+<a class="button ghost" href="{% url 'professor:assignment' group.pk assignment.pk %}">Back to results</a></header>
+<div class="stack">
+<section class="card stack">
+  <h2 class="card-title">Counted submission</h2>
+  <p>{{ student.email }} · submitted {{ submission.submitted_at|date:"M j, Y H:i" }}</p>
+  <p>{% if submission.tests_passed != None %}<span class="badge">{{ submission.tests_passed }} / {{ submission.tests_total }} tests passed</span>
+    {% else %}<span class="badge">Awaiting verification</span>{% endif %}
+    {% if submission.reviewed_at %}<span class="badge {% if submission.suspicion_status == 'review' %}warning{% else %}success{% endif %}">{% if submission.suspicion_status == 'review' %}Needs review{% else %}No concerns found{% endif %}</span>{% endif %}</p>
+  {% if submission.suspicion_reason %}<p class="review-note">{{ submission.suspicion_reason }}</p>{% endif %}
+  <details><summary>Submitted code</summary><pre class="code"><code>{{ submission.submitted_code }}</code></pre></details>
+</section>
+<section class="card stack">
+  <h2 class="card-title">Grade and feedback</h2>
+  <form class="form" method="post">{% csrf_token %}{{ form.non_field_errors }}
+    <label class="field">Grade{{ form.grade }}{{ form.grade.errors }}<small class="field-hint">Enter the grade on your course's scale. Debug GYM stores it as entered and does not calculate it.</small></label>
+    <label class="field">Feedback (optional){{ form.feedback }}{{ form.feedback.errors }}<small class="field-hint">The student sees the grade and this feedback on their results page.</small></label>
+    <button class="button primary">Save grade</button>
+  </form>
+</section></div>
+{% endblock %}

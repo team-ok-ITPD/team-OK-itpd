@@ -6,8 +6,13 @@ the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.0.0](https://github.com/team-ok-ITPD/team-OK-itpd/releases/tag/v1.0.0) - 2026-12-06
+
 ### Added
 
+- Professors grade each student's counted submission with optional feedback
+  after results open; the grade appears in the results table, in a new Grade
+  column of the CSV export and on the student's results page.
 - Gmail deployment template, optional explicit private environment-file loading
   and a credential-redacted SMTP authentication check that sends no email.
 - Shared AI keys support an explicit provider, including OpenRouter. Personal

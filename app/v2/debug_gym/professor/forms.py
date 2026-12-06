@@ -5,7 +5,7 @@ from pathlib import PurePosixPath
 import re
 from zipfile import BadZipFile, ZipFile
 
-from core.models import AgentCredential, Assignment, Bug, StudyGroup
+from core.models import AgentCredential, Assignment, Bug, StudyGroup, Submission
 from core.projects import ProjectError, validate_project, validate_hidden_tests, verification_files
 
 LANGUAGES = [("python", "Python 3"), ("javascript", "JavaScript / Node.js")]
@@ -202,3 +202,25 @@ class CatalogAssignmentForm(forms.Form):
     def __init__(self, *args, professor, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["group"].queryset = StudyGroup.objects.filter(professor=professor, is_active=True)
+
+
+class GradeForm(forms.ModelForm):
+    """The professor's own grade for a counted submission (DEC-049: stored, never calculated)."""
+
+    class Meta:
+        model = Submission
+        fields = ("grade", "feedback")
+        widgets = {"feedback": forms.Textarea(attrs={"rows": 5})}
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["grade"].required = True
+        self.fields["grade"].min_value = 0
+        self.fields["grade"].widget.attrs.update({"min": "0", "step": "0.01"})
+        self.fields["feedback"].required = False
+
+    def clean_grade(self):
+        grade = self.cleaned_data["grade"]
+        if grade is not None and grade < 0:
+            raise forms.ValidationError("A grade cannot be negative.")
+        return grade

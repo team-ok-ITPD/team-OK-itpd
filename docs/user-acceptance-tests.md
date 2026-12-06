@@ -18,9 +18,9 @@ test definitions remain incomplete.
 
 | Test | Journey | Status | SPRINT-09 | SPRINT-10 |
 | --- | --- | --- | --- | --- |
-| [UAT-01](#uat-01) | Administrator creates a professor account that can sign in. | Active | Observed success; formal result pending original-test/build/DEC verification. | Not run yet. |
-| [UAT-02](#uat-02) | Student generates, fixes and submits a debugging exercise. | Active | Explicit Pass statement; formal record pending original-test/build/DEC verification. | Not run yet. |
-| [UAT-03](#uat-03) | Professor assigns an exercise, student submits, professor exports results. | Active | Observed assignment failure; complete fresh run not established. | Not run yet. |
+| [UAT-01](#uat-01) | Administrator creates a professor account that can sign in. | Active | Observed success; formal result pending original-test/build/DEC verification. | Not run as a separate test; product demonstrated at the 2026-12-04 demo day, where the team reports Customer acceptance. |
+| [UAT-02](#uat-02) | Student generates, fixes and submits a debugging exercise. | Active | Explicit Pass statement; formal record pending original-test/build/DEC verification. | Not run as a separate test; product demonstrated at the 2026-12-04 demo day, where the team reports Customer acceptance. |
+| [UAT-03](#uat-03) | Professor assigns an exercise, student submits, professor exports results. | Active | Observed assignment failure; complete fresh run not established. | Not run as a separate test; product demonstrated at the 2026-12-04 demo day, where the team reports Customer acceptance. |
 
 Access details, provider credentials and deployment addresses belong in the
 private Moodle wrapper, not this record.
@@ -62,6 +62,7 @@ professor dashboard. It does not acquire administrator permissions.
 | Sprint | Date | Runner | Build | Result | Evidence | DEC-nnn |
 | --- | --- | --- | --- | --- | --- | --- |
 | SPRINT-09 | 2026-11-28 | Team | [Candidate baseline](#review-baseline) | Observed successful creation/sign-in; proposed Pass for that observed scope. Original-test mapping and cross-role denial remain unverified. | [Review](../reports/week-09/meeting-report.md#user-acceptance-tests), 01:22:59–01:24:42 | Member verification pending. |
+| SPRINT-10 | 2026-12-04 | Team | Not recorded | Not run: the demo day was the handoff and no per-test run was recorded. The team reports that the Customer accepted the product. | [Week 10 deviations](../reports/week-10/README.md#deviations) | Member record pending. |
 
 If the original administrator UAT also required student/group creation, retain
 those criteria and verify coverage rather than narrowing the test after the run.
@@ -93,6 +94,7 @@ guarantee, preserve and check that requirement separately.
 | Sprint | Date | Runner | Build | Result | Evidence | DEC-nnn |
 | --- | --- | --- | --- | --- | --- | --- |
 | SPRINT-09 | 2026-11-28 | Team | [Candidate baseline](#review-baseline) | Pass explicitly stated for the demonstrated journey; formal record pending original-test mapping. | [Review](../reports/week-09/meeting-report.md#user-acceptance-tests), demonstration 01:10:27–01:19:38; judgment 01:22:37–01:22:58 | Member verification pending. |
+| SPRINT-10 | 2026-12-04 | Team | Not recorded | Not run: the demo day was the handoff and no per-test run was recorded. The team reports that the Customer accepted the product. | [Week 10 deviations](../reports/week-10/README.md#deviations) | Member record pending. |
 
 The return-to-site button was reported to fail with an authentication/403 issue
 at 01:17:29–01:18:03. Do not remove that defect from the record or claim it was
@@ -125,6 +127,7 @@ on pre-existing demo results.
 | Sprint | Date | Runner | Build | Result | Evidence | DEC-nnn |
 | --- | --- | --- | --- | --- | --- | --- |
 | SPRINT-09 | 2026-11-28 | Team | [Candidate baseline](#review-baseline) | Proposed Fail for attempted assignment journey; fresh end-to-end run incomplete. Any unexecuted generation step is Not run, not a proven provider failure. Original-test mapping pending. | [Review](../reports/week-09/meeting-report.md#user-acceptance-tests), failed attempt 01:02:32–01:05:28; scope/results discussion 01:24:44–01:26:25 | Member verification pending. |
+| SPRINT-10 | 2026-12-04 | Team | Not recorded | Not run: the demo day was the handoff and no per-test run was recorded. The team reports that the Customer accepted the product. | [Week 10 deviations](../reports/week-10/README.md#deviations) | Member record pending. |
 
 Student AI generation does not establish professor generation. Exporting an
 older seeded assignment does not substitute for this fresh run. Preserve the

@@ -1,51 +1,102 @@
-# Week 10 report — Handoff
+# Week 10 final project report
 
 Debug GYM, Team 02.
 
 The reference is [Assignment 10](https://github.com/inno-itpd/itpd/blob/main/assignments/assignment-10.md).
 
-The sections below are placeholders until the handoff meeting has taken place.
-They are completed afterwards from the meeting record; nothing here claims a
-handoff result, Customer acceptance or a threshold verdict.
-
 ## Summary
 
-To be completed after the handoff meeting.
+Debug GYM is handed over as [v1.0.0](https://github.com/team-ok-ITPD/team-OK-itpd/releases/tag/v1.0.0),
+the Django site in `app/v2/debug_gym` with its VS Code image. Administrators
+manage accounts and groups; professors create, assign, grade and export
+exercises; students fix them in browser VS Code and submit fixes that the server
+checks in locked-down containers.
+
+The handoff took place at the 4 December demo day, the team's last meeting with
+the Customer, and the team reports that the Customer accepted the product there.
+No per-test UAT run was recorded at the demo day, so all three UATs are Not run
+for Sprint 10. Open work stays on the [Issues page](https://github.com/team-ok-ITPD/team-OK-itpd/issues).
+Product code is frozen at the release.
+
+Read [handoff.md](../../handoff.md) first.
 
 ## Handoff results
 
-To be completed after the handoff meeting.
+The MVP is [v1.0.0](https://github.com/team-ok-ITPD/team-OK-itpd/releases/tag/v1.0.0)
+([tagged source](https://github.com/team-ok-ITPD/team-OK-itpd/tree/v1.0.0)).
+The release was cut on 6 December, after the demo day, so the build shown at
+the demo day is not identified by this tag; see [Deviations](#deviations).
+The [handoff package](../../handoff.md) records the team-reported acceptance,
+the limitations and the private items, and links the
+[Week 9 preparation](../week-09/README.md#handoff-preparation).
 
 ## Threshold of success results
 
-To be completed after the handoff meeting, from the maintained
-[threshold of success](../../docs/threshold-of-success.md).
+| Goal | Final status | Final observed result |
+| --- | --- | --- |
+| [TOS-01](../../docs/threshold-of-success.md#tos-01) | Open | No three dated Week 5 pilot records exist. |
+| [TOS-02](../../docs/threshold-of-success.md#tos-02) | Open | No ten-exercise validation run was recorded. |
+| [TOS-03](../../docs/threshold-of-success.md#tos-03) | Open | The team reports Customer acceptance at the demo day; five comparable learner usefulness responses were not recorded. |
+
+[TOS-01](../../docs/threshold-of-success.md#tos-01) remains Open because its
+Week 5 deadline passed without the required pilot records and no team verdict
+has been recorded.
+[TOS-02](../../docs/threshold-of-success.md#tos-02) remains Open because its
+Week 7 deadline passed without the validation run and no team verdict has been
+recorded.
+[TOS-03](../../docs/threshold-of-success.md#tos-03) remains Open because the
+Customer acceptance is not yet a recorded decision and the learner responses
+are missing.
 
 ## Coverage
 
-Week 10 artifacts already in the repository:
-
-| Artifact | What it records |
+| Deliverable | Evidence |
 | --- | --- |
-| [Local v2 functional checks](functional-testing.md) | Browser checks of the v2 site on 2026-11-28; not staging or Customer UAT. |
-| [Technical rehearsal](technical-rehearsal.md) | The agent-driven technical rehearsal, kept apart from the human usability sessions. |
-| [QR-02 containment check](qr02-containment.md) | Local containment and time-limit results for submission checks, with [raw output](evidence/qr02-containment.json). |
-| [AI usage](ai-usage.md) | This week's AI assistance. |
+| Sprint plan | [docs/project-plan.md#sprint-10](../../docs/project-plan.md#sprint-10) |
+| UAT re-run | [docs/user-acceptance-tests.md](../../docs/user-acceptance-tests.md); no separate run, see [Deviations](#deviations) |
+| REL-10 | [docs/project-plan.md#rel-10](../../docs/project-plan.md#rel-10), [v1.0.0 release](https://github.com/team-ok-ITPD/team-OK-itpd/releases/tag/v1.0.0), [tagged source](https://github.com/team-ok-ITPD/team-OK-itpd/tree/v1.0.0), [released changelog section](../../CHANGELOG.md#100---2026-12-06) |
+| Project reflection | To be added by the team as `reports/week-10/reflection.md` |
+| User-facing README | [README.md](../../README.md) |
+| Final repository state | [Closed sprint milestones](https://github.com/team-ok-ITPD/team-OK-itpd/milestones?state=closed), [open issues](https://github.com/team-ok-ITPD/team-OK-itpd/issues?q=is%3Aissue+is%3Aopen), [open pull requests](https://github.com/team-ok-ITPD/team-OK-itpd/pulls?q=is%3Apr+is%3Aopen) |
+| Repository evidence | [Merged pull requests](https://github.com/team-ok-ITPD/team-OK-itpd/pulls?q=is%3Apr+is%3Amerged), [workflow runs on main](https://github.com/team-ok-ITPD/team-OK-itpd/actions?query=branch%3Amain) |
+| Meeting script | None. The demo day was the handoff; no separate handoff meeting was scripted. |
+| Meeting report | None. See [Deviations](#deviations). |
+| Meeting transcript | None. No separate handoff meeting took place. |
+| Sprint retrospective | To be added by the team as `reports/week-10/sprint-retrospective.md` |
+| AI usage | [reports/week-10/ai-usage.md](ai-usage.md) |
 
-Handoff preparation on branch `handoff` (2026-12-06) removed the legacy
-catalog and the `app/adel_b` prototype, rewrote the product CI for v2 and
-updated the [README](../../README.md), [setup](../../docs/setup.md),
-[deployment](../../docs/deployment.md), [features](../../docs/features.md) and
-[architecture](../../docs/architecture/README.md) pages.
+Supporting Week 10 evidence: [local v2 functional checks](functional-testing.md),
+the [technical rehearsal](technical-rehearsal.md) and the
+[QR-02 containment check](qr02-containment.md).
 
 ## Contribution
 
-To be completed after the handoff meeting.
+| GitHub username | Contribution |
+| --- | --- |
+| [@UTKANOS-RIBA](https://github.com/UTKANOS-RIBA) | Professor side: [professor demo flow](https://github.com/team-ok-ITPD/team-OK-itpd/pull/227), [shared AI provider](https://github.com/team-ok-ITPD/team-OK-itpd/pull/232) and [earlier pull requests](https://github.com/team-ok-ITPD/team-OK-itpd/pulls?q=is%3Apr+is%3Amerged+author%3AUTKANOS-RIBA) |
+| [@Danashi11](https://github.com/Danashi11) | Administrator side: [Gmail deployment and diagnostics](https://github.com/team-ok-ITPD/team-OK-itpd/pull/234) and [earlier pull requests](https://github.com/team-ok-ITPD/team-OK-itpd/pulls?q=is%3Apr+is%3Amerged+author%3ADanashi11) |
+| [@adelazzi](https://github.com/adelazzi) | Student side, final checks, handoff preparation and release owner: [student visibility](https://github.com/team-ok-ITPD/team-OK-itpd/pull/230), [student UX](https://github.com/team-ok-ITPD/team-OK-itpd/pull/229), [grading](https://github.com/team-ok-ITPD/team-OK-itpd/issues/235) and [handoff record](https://github.com/team-ok-ITPD/team-OK-itpd/issues/236) |
+| [@qwxiae](https://github.com/qwxiae) | Reports and scripts: [merged pull requests](https://github.com/team-ok-ITPD/team-OK-itpd/pulls?q=is%3Apr+is%3Amerged+author%3Aqwxiae) |
 
 ## Deviations
 
-To be completed after the handoff meeting.
+- **No separate handoff meeting:** the 4 December demo day was the team's last
+  meeting with the Customer and served as the handoff. There is no Sprint 10
+  meeting script, meeting report or transcript.
+- **UATs Not run:** UAT-01, UAT-02 and UAT-03 have no Sprint 10 run because no
+  per-test run was recorded at the demo day.
+- **Customer decision not yet recorded:** the acceptance is reported by the
+  team; a member records it in [the decision log](../../docs/decisions.md) from
+  its source.
+- **Release after the handoff:** REL-10 was cut on 6 December, after the demo
+  day, instead of before it, and its deployment to the university VM is not
+  recorded in this repository.
+- **Threshold verdicts:** TOS-01 and TOS-02 passed their deadlines without the
+  required evidence and still have no team verdict.
 
 ## Privacy
 
-To be completed after the handoff meeting.
+No private-only material was committed to the repository. Access values,
+addresses and credentials are in the Week 10 Moodle wrapper, For customer. The
+team's deletion of its private usability data is to be confirmed there with its
+date. The handoff points to the sanitized usability results.

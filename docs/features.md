@@ -79,12 +79,14 @@ resubmit until the deadline, and failing attempts are kept.
 
 ## Review Results
 
-After the deadline or closure, a professor sees each student's tests passed and
-exports the results as CSV. An optional AI review, run once by a background
-worker, flags suspicious submissions as advice only. Grades and feedback are
-currently entered in the Django admin, and students see them on their pages.
+After the deadline or closure, a professor sees each student's tests passed,
+grades each counted submission with optional feedback and exports the results
+and grades as CSV. Debug GYM stores the grade as entered and does not calculate
+it. Students see the grade and feedback on their results page. An optional AI
+review, run once by a background worker, flags suspicious submissions as
+advice only.
 
-- **Decisions:** [DEC-042](decisions.md#dec-042), [DEC-043](decisions.md#dec-043), [DEC-047](decisions.md#dec-047)
+- **Decisions:** [DEC-042](decisions.md#dec-042), [DEC-043](decisions.md#dec-043), [DEC-047](decisions.md#dec-047), [DEC-049](decisions.md#dec-049)
 
 ## Practise Freely
 
