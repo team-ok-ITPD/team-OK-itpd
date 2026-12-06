@@ -37,6 +37,14 @@ requests to its public models endpoint. Successful deployed generation is not
 claimed. Codex added explicit shared-provider selection, fallback/precedence
 regression tests and deployment instructions. No real credentials are committed.
 
+## 2026-12-03 QR-02 containment check and exam preparation
+
+Claude Code (Claude Opus 5.5) wrote `scripts/qr02_containment.py` at the
+user's request, ran it against the local `debug-gym-ide` image and recorded the
+[results](qr02-containment.md). It also drafted the final-exam pitch deck,
+which is kept outside this repository. The product source was not changed.
+No Customer decision, acceptance or QR-02 QRT-01 verdict is claimed.
+
 ## 2026-12-03 professor demo preparation
 
 Codex pulled `main` before editing, reproduced closed-round assignment failure

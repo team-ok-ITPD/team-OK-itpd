@@ -186,6 +186,13 @@ The team reports instructor approval of a recording-requirement exception;
 the remaining conditions still require verification.
 No check sprint or passing/failing verdict is claimed from these observations.
 
+Supplementary evidence, 2026-12-03: a
+[scripted check of the submission-verification containers](../reports/week-10/qr02-containment.md)
+found no network, file or capability escape, but runaway submissions stopped
+after about 35–37 s against QR-02's 30-second measure, and two concurrent
+runaways made an honest submission wait 10 s and receive "busy". It does not
+run QR-02 QRT-01's five-workspace procedure, so that row remains Not verified.
+
 ## Progress Monitoring
 
 - **Review:** the team reviews
