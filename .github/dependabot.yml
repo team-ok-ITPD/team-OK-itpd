@@ -7,11 +7,11 @@ updates:
       interval: weekly
 
   - package-ecosystem: pip
-    directory: /
+    directory: /app/v2/debug_gym
     schedule:
       interval: weekly
 
   - package-ecosystem: docker
-    directory: /
+    directory: /app/v2/ide
     schedule:
       interval: weekly
