@@ -1,7 +1,7 @@
 # [Student Dev] VS Code in the browser (code-server) for solving Debug Gym v2 bugs.
 # Build from this folder:  docker build --network host -t debug-gym-v2-ide app/v2/ide
 # (--network host avoids slow downloads on networks with a small MTU, such as Tailscale.)
-FROM ghcr.io/coder/code-server:4.141.0
+FROM ghcr.io/coder/code-server:4.150.0
 
 USER root
 
